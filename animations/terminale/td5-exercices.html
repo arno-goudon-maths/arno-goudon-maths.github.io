@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Terminale, chapitre 5, TD5 : une scène par exercice, choisie par l'ancre de l'adresse
-   (#e5 = exercice 5), pour les QR codes placés à côté des exercices.
+   (#e6 = exercice 6), pour les QR codes placés à côté des exercices.
    Conventions des autres pages du chapitre : bleu = succès, rouge = échec ; seuil en orange. */
 :root {
   --papier: #f7f8fa; --carte: #ffffff; --encre: #1b1f24; --discret: #5d6672; --filet: #d9dee5; --grille: #e7eaef;
@@ -192,7 +192,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
     $("constat").innerHTML = `p<sub>${n}</sub> ≈ <b class="b">${fr(P[n], 4)}</b>` + `<span class="petit">${v.phrase(n, P[n])}</span>`;
   }
 
-  // ---------- vue « portique » (exercice 8, partie A) : 100 000 voyageurs ----------
+  // ---------- vue « portique » (exercice 7, partie A) : 100 000 voyageurs ----------
   function vuePortique() {
     const tot = 100000, m = tot / 500, mS = m * 0.98, nS = (tot - m) * 0.02;
     const x0 = 60, x1 = W - 60;
@@ -248,19 +248,11 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
     e4: { titre: "Exercice 4 · Vélo ou bus ?", chapeau: "La probabilité p<sub>n</sub> que Léa prenne le vélo le jour n se rapproche de 4/7, quel que soit le premier jour.",
       vues: [{ nom: "La suite (p<sub>n</sub>)", type: vueSuite, a: 0.3, b: 0.4, p1: 1, nmax: 12, n0: 5, ymin: 0.5, ymax: 1, limTexte: "4/7 ≈ 0,571", legende: "p₁ = 1 et pₙ₊₁ = 0,3 pₙ + 0,4",
         phrase: (n, q) => n === 1 ? "Le premier jour, Léa prend le vélo." : `La suite est décroissante et se rapproche de 4/7 ≈ 0,571 : à long terme, Léa prend le vélo environ 4 jours sur 7.` }] },
-    e5: { titre: "Exercice 5 · Les stylos défectueux", chapeau: "X compte les stylos défectueux parmi les 10 prélevés. Chaque question surligne les valeurs de X concernées.",
-      vues: [{ nom: "Loi de X", type: vueBinomiale, n: 10, p: 0.1, pTexte: "0,1", evenements: [
-        { nom: "P(X = 2)", f: k => k === 2 }, { nom: "P(X = 10)", f: k => k === 10, texte: () => "P(X = 10) = 0,1¹⁰ : la barre est invisible, l'événement est quasi impossible." },
-        { nom: "P(X = 0)", f: k => k === 0, couleur: "r" }, { nom: "P(X ≥ 1)", f: k => k >= 1, texte: () => "P(X ≥ 1) = 1 − P(X = 0) : toutes les barres sauf la première." }] }] },
-    e6: { titre: "Exercice 6 · Repas végétariens", chapeau: "X compte les végétariens parmi les 250 convives. Avec 32 repas prévus, il en manque si X ≥ 33.",
-      vues: [{ nom: "Loi de X", type: vueBinomiale, n: 250, p: 0.12, pTexte: "0,12", kmin: 8, kmax: 52, esperance: true, evenements: [
-        { nom: "P(X = 10)", f: k => k === 10, texte: () => "Une barre minuscule : il est très peu probable que seulement 10 convives soient végétariens." },
-        { nom: "P(X ≥ 33)", bouton: "Pas assez de repas", f: k => k >= 33, couleur: "r", texte: () => "La queue de droite, au-delà de 32 : la probabilité que les 32 repas ne suffisent pas." }] }] },
-    e7: { titre: "Exercice 7 · Répondre au hasard à un QCM", chapeau: "X compte les bonnes réponses parmi 8 questions à quatre choix, une seule exacte.",
+    e6: { titre: "Exercice 6 · Répondre au hasard à un QCM", chapeau: "X compte les bonnes réponses parmi 8 questions à quatre choix, une seule exacte.",
       vues: [{ nom: "Loi de X", type: vueBinomiale, n: 8, p: 0.25, pTexte: "0,25", evenements: [
         { nom: "P(X = 3)", f: k => k === 3 }, { nom: "P(X ≥ 1)", f: k => k >= 1 }, { nom: "P(2 ≤ X ≤ 4)", f: ou(2, 4) },
         { nom: "E[X]", esperance: true, f: () => false, texte: () => "En moyenne, un élève qui répond au hasard obtient 2 bonnes réponses sur 8." }] }] },
-    e8: { titre: "Exercice 8 · Le portique de sécurité", chapeau: "Partie A : pourquoi une sonnerie signale si rarement un objet métallique. Partie B : X compte les sonneries parmi 80 voyageurs.",
+    e7: { titre: "Exercice 7 · Le portique de sécurité", chapeau: "Partie A : pourquoi une sonnerie signale si rarement un objet métallique. Partie B : X compte les sonneries parmi 80 voyageurs.",
       vues: [{ nom: "Partie A", type: vuePortique },
         { nom: "Partie B", type: vueBinomiale, n: 80, p: 0.02192, pTexte: "0,02192", kmax: 10, esperance: true, evenements: [
           { nom: "P(X ≥ 1)", f: k => k >= 1 }, { nom: "P(X ≤ 5)", f: k => k <= 5 },
@@ -272,27 +264,27 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
       vues: [{ nom: "Seuil", type: vueSeuil, q: 0.98, s: 0.999, nmax: 400, n0: 300, ymin: 0.9, expr: "1 − 0,98ⁿ",
         phraseOk: n => `Avec ${n} visiteurs, la probabilité d'au moins un achat dépasse 0,999.`, phraseNon: n => `Avec ${n} visiteurs, la probabilité reste inférieure ou égale à 0,999.` },
         { nom: "400 visiteurs", type: vueBinomiale, n: 400, p: 0.02, pTexte: "0,02", kmax: 20, esperance: true, evenements: [{ nom: "P(Y ≥ 10)", f: k => k >= 10, texte: () => "En moyenne 8 achats par jour ; au moins 10 achats, c'est la partie bleue." }] }] },
-    e11: { titre: "Exercice 11 · Contrôlé ou pas ?", chapeau: "X compte les contrôles subis par Romain L. sur ses 25 trajets du mois, avec une probabilité 1/8 à chaque trajet.",
+    e11: { titre: "Exercice 11 · Un nombre pair de « Pile »", chapeau: "p<sub>n</sub> = 1/2 + 1/2 × 0,4ⁿ se rapproche de 1/2 en décroissant.",
+      vues: [{ nom: "La suite (p<sub>n</sub>)", type: vueSuite, a: 0.4, b: 0.3, p1: 0.7, nmax: 14, n0: 1, ymin: 0.45, ymax: 0.75, pas: 0.05, limTexte: "1/2", legende: "p₁ = 0,7 et pₙ₊₁ = 0,4 pₙ + 0,3",
+        phrase: (n, q) => q < 0.5001 ? `p<sub>${n}</sub> < 0,5001 : à partir de n = 10, obtenir un nombre pair de « Pile » est pratiquement aussi probable qu'un nombre impair.` : `p<sub>${n}</sub> ≥ 0,5001 : la suite n'est pas encore assez proche de 1/2.` }] },
+    e12: { titre: "Exercice 12 · Contrôlé ou pas ?", chapeau: "X compte les contrôles subis par Romain L. sur ses 25 trajets du mois, avec une probabilité 1/8 à chaque trajet.",
       vues: [{ nom: "Loi de X", type: vueBinomiale, n: 25, p: 0.125, pTexte: "1/8", kmax: 12, esperance: true, evenements: [
         { nom: "P(X = 0)", f: k => k === 0, couleur: "r" }, { nom: "P(X ≥ 1)", f: k => k >= 1 },
         { nom: "E[X]", esperance: true, f: () => false, texte: () => "En moyenne 3,125 contrôles par mois, soit E[Y] = 90 × 3,125 = 281,25 € d'amendes, contre 25 × 15 = 375 € de billets." }] },
         { nom: "Question 8", type: vueSeuil, q: 0.875, s: 0.99, nmax: 50, n0: 25, expr: "1 − 0,875ⁿ",
           phraseOk: n => `Sur ${n} trajets, la probabilité d'être contrôlé au moins une fois dépasse 0,99.`, phraseNon: n => `Sur ${n} trajets, elle ne dépasse pas encore 0,99.` }] },
-    e12: { titre: "Exercice 12 · La forgemagie", chapeau: "50 essais réussis chacun avec une probabilité 1/100 : Romain L. a-t-il vraiment une chance sur deux de réussir au moins une amélioration ?",
-      vues: [{ nom: "Loi de X", type: vueBinomiale, n: 50, p: 0.01, pTexte: "0,01", kmax: 6, esperance: true, evenements: [
-        { nom: "P(X ≥ 1)", f: k => k >= 1, texte: () => "Environ 0,395 : moins d'une chance sur deux, Romain L. se trompe." }, { nom: "P(X = 0)", f: k => k === 0, couleur: "r" }] },
-        { nom: "Question 8", type: vueSeuil, q: 0.99, s: 0.5, nmax: 120, n0: 50, expr: "1 − 0,99ⁿ",
-          phraseOk: n => `Avec ${n} essais, Romain L. a plus d'une chance sur deux de réussir au moins une amélioration.`, phraseNon: n => `Avec ${n} essais, il a au plus une chance sur deux.` }] },
     e13: { titre: "Exercice 13 · Le surbooking", chapeau: "Combien de billets vendre pour un avion de 200 places, si chaque passager a 5 % de chances de ne pas se présenter ?",
       vues: [{ nom: "Billets vendus", type: vueSurbooking },
         { nom: "Question 9", type: vueSeuil, q: 0.95, s: 0.99, nmax: 120, n0: 60, expr: "1 − 0,95ⁿ",
           phraseOk: n => `Avec ${n} billets vendus, la probabilité qu'au moins un passager ne se présente pas dépasse 0,99.`, phraseNon: n => `Avec ${n} billets vendus, elle ne dépasse pas encore 0,99.` }] },
-    e14: { titre: "Exercice 14 · Un nombre pair de « Pile »", chapeau: "p<sub>n</sub> = 1/2 + 1/2 × 0,4ⁿ se rapproche de 1/2 en décroissant.",
-      vues: [{ nom: "La suite (p<sub>n</sub>)", type: vueSuite, a: 0.4, b: 0.3, p1: 0.7, nmax: 14, n0: 1, ymin: 0.45, ymax: 0.75, pas: 0.05, limTexte: "1/2", legende: "p₁ = 0,7 et pₙ₊₁ = 0,4 pₙ + 0,3",
-        phrase: (n, q) => q < 0.5001 ? `p<sub>${n}</sub> < 0,5001 : à partir de n = 10, obtenir un nombre pair de « Pile » est pratiquement aussi probable qu'un nombre impair.` : `p<sub>${n}</sub> ≥ 0,5001 : la suite n'est pas encore assez proche de 1/2.` }] },
+    e14: { titre: "Exercice 14 · La forgemagie", chapeau: "50 essais réussis chacun avec une probabilité 1/100 : Romain L. a-t-il vraiment une chance sur deux de réussir au moins une amélioration ?",
+      vues: [{ nom: "Loi de X", type: vueBinomiale, n: 50, p: 0.01, pTexte: "0,01", kmax: 6, esperance: true, evenements: [
+        { nom: "P(X ≥ 1)", f: k => k >= 1, texte: () => "Environ 0,395 : moins d'une chance sur deux, Romain L. se trompe." }, { nom: "P(X = 0)", f: k => k === 0, couleur: "r" }] },
+        { nom: "Question 8", type: vueSeuil, q: 0.99, s: 0.5, nmax: 120, n0: 50, expr: "1 − 0,99ⁿ",
+          phraseOk: n => `Avec ${n} essais, Romain L. a plus d'une chance sur deux de réussir au moins une amélioration.`, phraseNon: n => `Avec ${n} essais, il a au plus une chance sur deux.` }] }
   };
 
-  const etat = { scene: "e5", vue: 0, ev: 0, n: null };
+  const etat = { scene: "e6", vue: 0, ev: 0, n: null };
   function dessiner() {
     const S = SCENES[etat.scene], v = S.vues[etat.vue];
     if (v.curseurN && etat.n != null) v.n = etat.n;
@@ -300,7 +292,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
     v.type(v);
   }
   function choisir(cle, vue = 0) {
-    etat.scene = SCENES[cle] ? cle : "e5"; etat.vue = vue; etat.ev = 0; etat.n = null;
+    etat.scene = SCENES[cle] ? cle : "e6"; etat.vue = vue; etat.ev = 0; etat.n = null;
     const S = SCENES[etat.scene];
     $("titre").textContent = S.titre; $("chapeau").innerHTML = S.chapeau; $("choix").value = etat.scene;
     const o = $("onglets"); o.textContent = "";
@@ -310,7 +302,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
   }
   for (const k in SCENES) { const op = document.createElement("option"); op.value = k; op.textContent = SCENES[k].titre; $("choix").appendChild(op); }
   $("choix").onchange = () => { choisir($("choix").value); try { history.replaceState(null, "", "#" + $("choix").value); } catch (e) {} };
-  const ancre = () => (location.hash.match(/e\d+/) || ["e5"])[0];
+  const ancre = () => (location.hash.match(/e\d+/) || ["e6"])[0];
   window.addEventListener("hashchange", () => choisir(ancre()));
   choisir(ancre());
 })();

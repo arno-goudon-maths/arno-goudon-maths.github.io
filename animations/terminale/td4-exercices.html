@@ -35,9 +35,16 @@ h1 { font-family: var(--math); font-weight: 600; font-size: clamp(24px, 3.6vw, 3
 .onglets button[aria-pressed="true"], .commandes button[aria-pressed="true"] { background: var(--encre); color: var(--carte); border-color: var(--encre); }
 .commandes label { font: 500 13px var(--ui); color: var(--discret); display: flex; align-items: center; gap: 8px; }
 .commandes input[type=range] { width: min(300px, 55vw); accent-color: var(--bleu); }
+.commandes button.meme { border: 1.5px solid var(--bleu); color: var(--bleu); font-weight: 600; }
+.commandes button.meme[aria-pressed="true"] { background: var(--bleu); color: var(--carte); }
 .aide { font-size: 13px; color: var(--discret); }
 .figure { background: var(--carte); border: 1px solid var(--filet); border-radius: 10px; overflow: hidden; touch-action: none; cursor: grab; }
 .figure:active { cursor: grabbing; }
+.figure { position: relative; }
+.zoom { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; align-items: center; }
+.zoom button { font: 600 15px var(--ui); min-width: 32px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--filet); background: var(--carte); color: var(--encre); cursor: pointer; opacity: .85; }
+.zoom button:hover { opacity: 1; }
+.zoom span { font: 500 12px var(--ui); color: var(--discret); min-width: 3.2em; text-align: center; }
 svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
 .constat { font-family: var(--math); font-size: clamp(16px, 2.1vw, 19px); margin: 0; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--filet); background: var(--carte); text-align: center; }
 .constat .conclu { display: block; margin-top: 4px; font-family: var(--ui); font-size: 15px; color: var(--encre); }
@@ -55,7 +62,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
   <h1 id="titre"></h1>
   <p class="chapeau" id="chapeau"></p>
   <div class="onglets" id="onglets"></div>
-  <div class="figure" id="fig"><svg id="g" viewBox="0 0 900 520" role="img" aria-label="Figure de l'espace de l'exercice"></svg></div>
+  <div class="figure" id="fig"><svg id="g" viewBox="0 0 900 520" role="img" aria-label="Figure de l'espace de l'exercice"></svg><div class="zoom" id="zoom"><button type="button" id="zMoins" aria-label="Dézoomer">−</button><span id="zVal">100 %</span><button type="button" id="zPlus" aria-label="Zoomer">+</button><button type="button" id="zRaz" aria-label="Taille initiale">↺</button></div></div>
   <div class="commandes" id="commandes"></div>
   <p class="constat" id="constat" aria-live="polite"></p>
 </div>
@@ -85,12 +92,13 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
 
   // ---------- caméra et projection ----------
   const cam = { az: -0.5, el: 0.38 };
-  let S = null, V = null, monde = null, proj = null, ech = 1, centre = [0, 0, 0];
+  let S = null, V = null, monde = null, proj = null, ech = 1, centre = [0, 0, 0], zoomU = 1;
   function versMonde(P) { const b = S.solideDef ? S.solideDef.base : ID, o = S.solideDef && S.solideDef.origine || [0, 0, 0]; return add(o, add(mul(b[0], P[0]), add(mul(b[1], P[1]), mul(b[2], P[2])))); }
   function projeter(w) {
     const p = sub(w, centre), ca = Math.cos(cam.az), sa = Math.sin(cam.az), ce = Math.cos(cam.el), se = Math.sin(cam.el);
     const x1 = p[0] * ca - p[1] * sa, y1 = p[0] * sa + p[1] * ca;
-    return [W / 2 + ech * x1, H / 2 + 10 - ech * (p[2] * ce + y1 * se), y1 * ce - p[2] * se];
+    const k = ech * zoomU;
+    return [W / 2 + k * x1, H / 2 + 10 - k * (p[2] * ce + y1 * se), y1 * ce - p[2] * se];
   }
   const vue = () => [Math.sin(cam.az) * Math.cos(cam.el), Math.cos(cam.az) * Math.cos(cam.el), -Math.sin(cam.el)];
 
@@ -129,7 +137,8 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
     const val = etat.val;
     const r = typeof V.f === "function" ? V.f(val) : V;
     const pts = Object.assign({}, S.solideDef ? S.solideDef.pts : {}, S.points || {}, r.points || {});
-    const elems = r.elems || [];
+    const mp = etat.meme && r.memePoint;
+    const elems = mp ? (r.elems || []).filter(e => e.t === "vec").map(e => Object.assign({}, e, { c: "d", ep: 1.2 })).concat(mp.elems) : (r.elems || []);
     // cadrage : sur les points de la scène (calculé à l'ouverture de la vue, puis fixe)
     if (!monde) {
       const bouts = elems.filter(e => e.t === "droite").flatMap(e => { const A = resoudre(e.P, pts), u = e.u || sub(resoudre(e.Q, pts), A), [t1, t2] = e.t12 || [-0.7, 1.7]; return [add(A, mul(u, t1)), add(A, mul(u, t2))]; });
@@ -187,24 +196,38 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
     const cE = projeter(centre);
     noms.forEach(k => {
       const p = P2(k), e = elems.find(x => x.t === "pt" && x.P === k), c = e ? COUL[e.c || "v"] : "var(--encre)";
-      const dx = p[0] - cE[0], dy = p[1] - cE[1], L = Math.hypot(dx, dy) || 1;
+      let dx = p[0] - cE[0], dy = p[1] - cE[1]; if (Math.hypot(dx, dy) < 8) { dx = 1; dy = -1.4; } const L = Math.hypot(dx, dy);
       svg.appendChild(el("circle", { cx: p[0], cy: p[1], r: e ? 5.5 : 3.2, fill: c }));
       texte(p[0] + 17 * dx / L, p[1] + 17 * dy / L + 6, k, { fill: c, "font-size": e ? 20 : 18 });
     });
     // texte
     let html = r.texte || "";
+    if (mp) html += `<span class="conclu">${mp.texte}</span>`;
     if (r.conclusion) html += etat.conclu ? `<span class="conclu">${r.conclusion}</span>` : "";
     $("constat").innerHTML = html || "&nbsp;";
     $("constat").hidden = !html;
     const bc = $("btnConclu"); if (bc) bc.hidden = !r.conclusion;
+    const bm = $("btnMeme"); if (bm) bm.hidden = !r.memePoint;
   }
 
-  // ---------- rotation au doigt ----------
+  // ---------- rotation au doigt, zoom (boutons, molette, pincement) ----------
+  function zoomer(z) { zoomU = Math.max(0.4, Math.min(3, z)); $("zVal").textContent = Math.round(zoomU * 100) + " %"; try { localStorage.setItem("td4-zoom", zoomU); } catch (e) {} if (V) dessiner(); }
+  $("zPlus").onclick = () => zoomer(zoomU * 1.15);
+  $("zMoins").onclick = () => zoomer(zoomU / 1.15);
+  $("zRaz").onclick = () => zoomer(1);
+  ["pointerdown", "pointermove", "pointerup"].forEach(ev => $("zoom").addEventListener(ev, e => e.stopPropagation()));
+  try { const z = parseFloat(localStorage.getItem("td4-zoom")); if (z > 0) zoomU = Math.max(0.4, Math.min(3, z)); } catch (e) {}
+  $("zVal").textContent = Math.round(zoomU * 100) + " %";
+  $("fig").addEventListener("wheel", e => { e.preventDefault(); zoomer(zoomU * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
   (() => {
-    let x0 = null, y0 = null;
-    $("fig").addEventListener("pointerdown", e => { x0 = e.clientX; y0 = e.clientY; $("fig").setPointerCapture(e.pointerId); });
-    $("fig").addEventListener("pointermove", e => { if (x0 == null) return; cam.az -= (e.clientX - x0) * 0.008; cam.el = Math.max(-1.2, Math.min(1.4, cam.el + (e.clientY - y0) * 0.008)); x0 = e.clientX; y0 = e.clientY; dessiner(); });
-    const fin = () => { x0 = null; }; $("fig").addEventListener("pointerup", fin); $("fig").addEventListener("pointercancel", fin);
+    const doigts = new Map(); let x0 = null, y0 = null, d0 = null, z0 = 1;
+    const ecart = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    $("fig").addEventListener("pointerdown", e => { doigts.set(e.pointerId, [e.clientX, e.clientY]); $("fig").setPointerCapture(e.pointerId);
+      if (doigts.size === 2) { d0 = ecart(); z0 = zoomU; x0 = null; } else { x0 = e.clientX; y0 = e.clientY; } });
+    $("fig").addEventListener("pointermove", e => { if (!doigts.has(e.pointerId)) return; doigts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (doigts.size === 2 && d0) { zoomer(z0 * ecart() / d0); return; }
+      if (x0 == null) return; cam.az -= (e.clientX - x0) * 0.008; cam.el = Math.max(-1.2, Math.min(1.4, cam.el + (e.clientY - y0) * 0.008)); x0 = e.clientX; y0 = e.clientY; dessiner(); });
+    const fin = e => { doigts.delete(e.pointerId); d0 = null; x0 = null; }; $("fig").addEventListener("pointerup", fin); $("fig").addEventListener("pointercancel", fin);
   })();
 
   // ---------- les exercices (numéros du TD4) ----------
@@ -246,7 +269,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
         ];
         return etapes;
       })() },
-    e5: { titre: "Exercice 5 · Placer un point", chapeau: "Chaque égalité vectorielle se lit comme un trajet à partir d'un point de départ.",
+    e5: { titre: "Exercice 5 · Placer un point", titreVue: "Exercice 5 · Placer un point", chapeau: "Chaque égalité vectorielle se lit comme un trajet à partir d'un point de départ.",
       solide: "cube",
       vues: [
         { nom: "M", points: { M: [0, 0.5, 1] }, elems: [{ t: "vec", P: "E", Q: "H", c: "d", ep: 1.4 }, { t: "vec", P: "E", Q: "M", c: "b" }, pt("M")], texte: "<span class='vec'>EM</span> = ½ <span class='vec'>EH</span> : M est le milieu de [EH]." },
@@ -260,12 +283,27 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
         { nom: "R", points: { R: [0.5, 0.5, 0] }, elems: [{ t: "vec", P: "A", Q: [0.5, 0, 0], c: "b" }, { t: "vec", P: [0.5, 0, 0], Q: "R", c: "o" }, { t: "vec", P: "A", Q: "R", c: "v" }, pt("R")], texte: "<span class='vec'>AR</span> = ½ <span class='vec'>AB</span> + ½ <span class='vec'>AC</span> : R est le milieu de [BC]." },
         { nom: "S", points: { S: [0, 2, -1] }, elems: [{ t: "vec", P: "D", Q: "C", c: "d", ep: 1.4 }, { t: "vec", P: "D", Q: "S", c: "b" }, pt("S")], cadre: [[0, 2, -1]], texte: "<span class='vec'>DS</span> = 2 <span class='vec'>DC</span> : S est sur la demi-droite [DC), deux fois plus loin que C : C est le milieu de [DS]." },
       ] },
+    e6: { titre: "Exercice 6 · Plans et coplanarité dans le cube", chapeau: "Question 3 : un point et deux vecteurs directeurs définissent un plan. Question 4 : coplanaires ou non ?", cache: true,
+      solide: "cube",
+      vues: [
+        { nom: "6 · 3a", texte: "Le plan (B ; <span class='vec'>BC</span>, <span class='vec'>CG</span>)", elems: [{ t: "poly", pts: ["B", "C", "G", "F"], c: "v" }, { t: "vec", P: "C", Q: "G", c: "d", ep: 1.4 }, { t: "vec", P: "B", Q: "C", c: "b" }, { t: "vec", P: "B", Q: "F", c: "o" }, pt("B", "n")], conclusion: "Le plan passant par B et dirigé par <span class='vec'>BC</span> et <span class='vec'>BF</span> = <span class='vec'>CG</span> est le plan (BCG), celui de la face BCGF." },
+        { nom: "6 · 3b", texte: "Le plan (E ; <span class='vec'>AB</span>, <span class='vec'>DH</span>)", elems: [{ t: "poly", pts: ["A", "B", "F", "E"], c: "v" }, { t: "vec", P: "A", Q: "B", c: "d", ep: 1.4 }, { t: "vec", P: "D", Q: "H", c: "d", ep: 1.4 }, { t: "vec", P: "E", Q: "F", c: "b" }, { t: "vec", P: "E", Q: "A", c: "o" }, pt("E", "n")], conclusion: "Le plan passant par E et dirigé par <span class='vec'>EF</span> = <span class='vec'>AB</span> et <span class='vec'>EA</span> = −<span class='vec'>DH</span> est le plan (ABF), celui de la face ABFE." },
+        { nom: "6 · 3c", texte: "Le plan (H ; <span class='vec'>BD</span>, <span class='vec'>AE</span>)", elems: [{ t: "poly", pts: ["B", "D", "H", "F"], c: "v" }, { t: "vec", P: "B", Q: "D", c: "d", ep: 1.4 }, { t: "vec", P: "A", Q: "E", c: "d", ep: 1.4 }, { t: "vec", P: "H", Q: "F", c: "b" }, { t: "vec", P: "H", Q: "D", c: "o" }, pt("H", "n")], conclusion: "Le plan passant par H et dirigé par <span class='vec'>HF</span> = <span class='vec'>DB</span> et <span class='vec'>HD</span> = −<span class='vec'>AE</span> est le plan (BDH), qui coupe le cube suivant le rectangle BDHF." },
+        { nom: "6 · 4a", texte: "A, B, G et H", elems: [{ t: "poly", pts: ["A", "B", "G", "H"], c: "b" }, pt("A", "b"), pt("B", "b"), pt("G", "b"), pt("H", "b")], conclusion: "Coplanaires : ils appartiennent au plan (ABG), qui coupe le cube suivant le rectangle ABGH." },
+        { nom: "6 · 4b", texte: "A, C, F et H", elems: [{ t: "plan", pts: ["A", "C", "F"], c: "o" }, { t: "poly", pts: ["A", "C", "F"], c: "o" }, { t: "seg", P: "A", Q: "H", c: "b", ep: 2 }, { t: "seg", P: "C", Q: "H", c: "b", ep: 2 }, { t: "seg", P: "F", Q: "H", c: "b", ep: 2 }, pt("A", "o"), pt("C", "o"), pt("F", "o"), pt("H", "b")], conclusion: "Non coplanaires : H n'appartient pas au plan (ACF), ACFH est un tétraèdre. Tournez la figure pour le voir." },
+        { nom: "6 · 4c", texte: '<span class="b vec">AB</span>, <span class="o vec">DC</span> et <span class="vi vec">EF</span>', elems: [{ t: "vec", P: "A", Q: "B", c: "b" }, { t: "vec", P: "D", Q: "C", c: "o" }, { t: "vec", P: "E", Q: "F", c: "v" }], memePoint: { elems: [{ t: "plan", pts: ["A", "B", "F"], c: "d" }, { t: "vec", P: "A", Q: "B", c: "b", ep: 6 }, { t: "vec", P: "A", Q: "B", c: "o", ep: 3.6 }, { t: "vec", P: "A", Q: "B", c: "v", ep: 1.6 }], texte: "En A, les trois vecteurs ont le même représentant <span class='vec'>AB</span> = <span class='vec'>DC</span> = <span class='vec'>EF</span> : les trois flèches sont superposées, sur une même droite, donc dans un même plan." }, conclusion: "Coplanaires : les trois vecteurs sont égaux, donc colinéaires." },
+        { nom: "6 · 4d", texte: '<span class="b vec">AE</span>, <span class="o vec">BC</span> et <span class="vi vec">DH</span>', elems: [{ t: "poly", pts: ["A", "D", "H", "E"], c: "d" }, { t: "vec", P: "A", Q: "E", c: "b" }, { t: "vec", P: "B", Q: "C", c: "o" }, { t: "vec", P: "D", Q: "H", c: "v" }, { t: "vec", P: "A", Q: "D", c: "o", ep: 1.6 }], memePoint: { elems: [{ t: "poly", pts: ["A", "D", "H", "E"], c: "d" }, { t: "vec", P: "A", Q: "E", c: "b", ep: 6 }, { t: "vec", P: "A", Q: "D", c: "o", ep: 3.4 }, { t: "vec", P: "A", Q: "E", c: "v", ep: 2 }], texte: "En A : <span class='vec'>AE</span>, <span class='vec'>BC</span> = <span class='vec'>AD</span> et <span class='vec'>DH</span> = <span class='vec'>AE</span>. Les trois flèches sont dans le plan de la face ADHE." }, conclusion: "Coplanaires : <span class='vec'>AE</span> et <span class='vec'>DH</span> sont colinéaires (ils sont égaux). Représentés à partir de A (<span class='vec'>BC</span> = <span class='vec'>AD</span>), les trois vecteurs sont dans le plan de la face ADHE." },
+        { nom: "6 · 4e", texte: '<span class="b vec">AB</span>, <span class="o vec">AD</span> et <span class="vi vec">AE</span>', elems: [{ t: "vec", P: "A", Q: "B", c: "b" }, { t: "vec", P: "A", Q: "D", c: "o" }, { t: "vec", P: "A", Q: "E", c: "v" }], memePoint: { elems: [{ t: "plan", pts: ["A", "B", "D"], c: "d" }, { t: "vec", P: "A", Q: "B", c: "b", ep: 3.4 }, { t: "vec", P: "A", Q: "D", c: "o", ep: 3.4 }, { t: "vec", P: "A", Q: "E", c: "v", ep: 3.4 }], texte: "En A : <span class='vec'>AB</span> et <span class='vec'>AD</span> sont dans le plan (ABD), mais <span class='vec'>AE</span> en sort." }, conclusion: "Non coplanaires : représentés à partir de A, ils ne sont pas dans un même plan (ils forment une base de l'espace)." },
+        { nom: "6 · 4f", cadre: [[-1, 1, 0]], texte: '<span class="b vec">EG</span>, <span class="o vec">BD</span> et <span class="vi vec">AF</span>', elems: [{ t: "plan", pts: ["A", "B", "C"], c: "d" }, { t: "vec", P: "E", Q: "G", c: "b" }, { t: "vec", P: "A", Q: "C", c: "b", ep: 1.6 }, { t: "vec", P: "B", Q: "D", c: "o" }, { t: "vec", P: "A", Q: "F", c: "v" }], memePoint: { elems: [{ t: "plan", pts: ["A", "B", "C"], c: "d" }, { t: "vec", P: "A", Q: "C", c: "b", ep: 3.4 }, { t: "vec", P: "A", Q: [-1, 1, 0], c: "o", ep: 3.4 }, { t: "vec", P: "A", Q: "F", c: "v", ep: 3.4 }], texte: "En A : <span class='vec'>EG</span> = <span class='vec'>AC</span> et <span class='vec'>BD</span> (flèche orange, issue de A) sont dans le plan (ABC), mais <span class='vec'>AF</span> en sort." }, conclusion: "Non coplanaires : <span class='vec'>EG</span> = <span class='vec'>AC</span> et <span class='vec'>BD</span> dirigent le plan (ABC), mais <span class='vec'>AF</span>, représenté à partir de A, sort de ce plan." },
+        { nom: "6 · 4g", points: { O: [0.5, 0.5, 0.5] }, texte: '<span class="b">(AG)</span> et <span class="o">(BH)</span>', elems: [{ t: "poly", pts: ["A", "B", "G", "H"], c: "d" }, { t: "droite", P: "A", Q: "G", c: "b", t12: [-0.2, 1.2] }, { t: "droite", P: "B", Q: "H", c: "o", t12: [-0.2, 1.2] }, pt("O")], conclusion: "Coplanaires : les droites (AG) et (BH), diagonales du rectangle ABGH, sont sécantes au centre O du cube." },
+        { nom: "6 · 4h", texte: '<span class="b">(EG)</span> et <span class="o">(BD)</span>', elems: [{ t: "droite", P: "E", Q: "G", c: "b", t12: [-0.3, 1.3] }, { t: "droite", P: "B", Q: "D", c: "o", t12: [-0.3, 1.3] }, { t: "seg", P: "A", Q: "C", c: "d", ep: 1.2, tirets: true }], conclusion: "Non coplanaires : (EG) est dans la face du dessus et (BD) dans celle du dessous, elles n'ont aucun point commun ; elles ne sont pas parallèles car (EG) est parallèle à (AC), qui coupe (BD)." },
+      ] },
     e7: { titre: "Exercice 7 · Colinéaires, coplanaires ?", chapeau: "I et J sont les milieux de [AB] et [BC].",
       solide: "cube", points: { I: [0.5, 0, 0], J: [1, 0.5, 0] },
       vues: [
         { nom: "1", texte: '<span class="b vec">EF</span> et <span class="o vec">DC</span>', elems: [{ t: "vec", P: "E", Q: "F", c: "b" }, { t: "vec", P: "D", Q: "C", c: "o" }], conclusion: "<span class='vec'>EF</span> = <span class='vec'>DC</span> : les vecteurs sont égaux, donc colinéaires." },
         { nom: "2", texte: '<span class="b vec">IJ</span> et <span class="o vec">AC</span>', elems: [{ t: "vec", P: "I", Q: "J", c: "b" }, { t: "vec", P: "A", Q: "C", c: "o" }], conclusion: "<span class='vec'>IJ</span> = ½ <span class='vec'>AC</span> (droite des milieux dans ABC) : les vecteurs sont colinéaires." },
-        { nom: "3", texte: '<span class="b vec">EH</span>, <span class="o vec">DC</span> et <span class="vi vec">FB</span>', elems: [{ t: "vec", P: "E", Q: "H", c: "b" }, { t: "vec", P: "D", Q: "C", c: "o" }, { t: "vec", P: "F", Q: "B", c: "v" }], conclusion: "Ces vecteurs suivent les trois directions des arêtes du cube : ils ne sont pas coplanaires." },
+        { nom: "3", cadre: [[0, 0, -1]], texte: '<span class="b vec">EH</span>, <span class="o vec">DC</span> et <span class="vi vec">FB</span>', elems: [{ t: "vec", P: "E", Q: "H", c: "b" }, { t: "vec", P: "D", Q: "C", c: "o" }, { t: "vec", P: "F", Q: "B", c: "v" }], memePoint: { elems: [{ t: "plan", pts: ["A", "B", "D"], c: "d" }, { t: "vec", P: "A", Q: "D", c: "b", ep: 3.4 }, { t: "vec", P: "A", Q: "B", c: "o", ep: 3.4 }, { t: "vec", P: "A", Q: [0, 0, -1], c: "v", ep: 3.4 }], texte: "En A : <span class='vec'>EH</span> = <span class='vec'>AD</span> et <span class='vec'>DC</span> = <span class='vec'>AB</span> sont dans le plan (ABD), mais <span class='vec'>FB</span> (flèche violette, issue de A) en sort." }, conclusion: "Ces vecteurs suivent les trois directions des arêtes du cube : ils ne sont pas coplanaires." },
         { nom: "4", texte: "A, C, G et E", elems: [{ t: "poly", pts: ["A", "C", "G", "E"], c: "b" }], conclusion: "ACGE est un rectangle : les quatre points sont coplanaires." },
         { nom: "5", texte: "I, J, G et E", elems: [{ t: "poly", pts: ["I", "J", "G", "E"], c: "b" }, { t: "seg", P: "A", Q: "C", c: "d", ep: 1.2, tirets: true }], conclusion: "(IJ) ∥ (AC) ∥ (EG) : IJGE est un trapèze, les quatre points sont coplanaires." },
       ] },
@@ -369,10 +407,15 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
   // l'exercice 5 réunit le cube et le tétraèdre : la partie tétraèdre en onglets supplémentaires
   SCENES.e5.vues = SCENES.e5.vues.concat(SCENES.e5b.vues.map(v => Object.assign({ solide: "tetra" }, v)));
   delete SCENES.e5b;
+  // l'exercice 6 (questions 3 et 4) suit l'exercice 5 sur le même QR code, pour la présentation au tableau
+  SCENES.e5.vues = SCENES.e5.vues.concat(SCENES.e6.vues.map(v => Object.assign({ titre: SCENES.e6.titre, chapeau: SCENES.e6.chapeau }, v)));
+  SCENES.e5.titre = "Exercices 5 et 6 · Placer un point, plans et coplanarité";
+  delete SCENES.e6;
 
   const etat = { scene: "e1", vue: 0, val: 0, conclu: false };
   function ouvrirVue(i) {
-    etat.vue = i; V = S.vues[i]; monde = null; etat.conclu = false;
+    etat.vue = i; V = S.vues[i]; monde = null; etat.conclu = false; etat.meme = false;
+    $("titre").innerHTML = V.titre || S.titreVue || S.titre; $("chapeau").innerHTML = V.chapeau || S.chapeau;
     S.solideDef = SOLIDES[V.solide || S.solide] || null;
     [...$("onglets").children].forEach((x, j) => x.setAttribute("aria-pressed", j === i));
     commandes(); dessiner();
@@ -387,10 +430,13 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
       r.oninput = () => { etat.val = Math.round(+r.value / S.curseur.pas) * S.curseur.pas; if (Math.abs(etat.val - Math.round(etat.val)) < 1e-9) etat.val = Math.round(etat.val); b.textContent = frac(etat.val); dessiner(); };
       l.appendChild(r); c.appendChild(l);
     }
+    const bm = document.createElement("button"); bm.type = "button"; bm.id = "btnMeme"; bm.className = "meme"; bm.textContent = "Représenter les vecteurs en un même point"; bm.setAttribute("aria-pressed", "false");
+    bm.onclick = () => { etat.meme = !etat.meme; bm.setAttribute("aria-pressed", etat.meme); dessiner(); };
+    c.appendChild(bm);
     const bc = document.createElement("button"); bc.type = "button"; bc.id = "btnConclu"; bc.textContent = "Conclusion"; bc.setAttribute("aria-pressed", "false");
     bc.onclick = () => { etat.conclu = !etat.conclu; bc.setAttribute("aria-pressed", etat.conclu); dessiner(); };
     c.appendChild(bc);
-    const a = document.createElement("span"); a.className = "aide"; a.textContent = "Faites glisser la figure pour la tourner."; c.appendChild(a);
+    const a = document.createElement("span"); a.className = "aide"; a.textContent = "Faites glisser la figure pour la tourner ; + et − (ou la molette, ou deux doigts) pour zoomer."; c.appendChild(a);
   }
   function choisir(cle) {
     etat.scene = SCENES[cle] ? cle : "e1"; S = SCENES[etat.scene];
@@ -405,8 +451,9 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
   for (const k in SCENES) { const op = document.createElement("option"); op.value = k; op.textContent = SCENES[k].titre.replace(/<[^>]+>/g, ""); $("choix").appendChild(op); }
   $("choix").onchange = () => { choisir($("choix").value); try { history.replaceState(null, "", "#" + $("choix").value); } catch (e) {} };
   const ancre = () => (location.hash.match(/e\d+/) || ["e1"])[0];
-  window.addEventListener("hashchange", () => choisir(ancre()));
-  choisir(ancre());
+  const ouvrirAncre = () => { const a = ancre(); if (a === "e6") { choisir("e5"); ouvrirVue(SCENES.e5.vues.findIndex(v => v.nom.startsWith("6"))); } else choisir(a); };
+  window.addEventListener("hashchange", ouvrirAncre);
+  ouvrirAncre();
 })();
 </script>
 

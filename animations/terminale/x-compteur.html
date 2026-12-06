@@ -10,7 +10,7 @@
 <style>
 /* Mise en page : la scène (roue de loterie, X, frise des lancers) en grand à gauche,
    l'histogramme des valeurs de X à droite ; une colonne sur téléphone.
-   Mêmes polices et conventions que les autres pages : bleu = succès S, rouge = échec S̄. */
+   Mêmes polices et conventions que les autres pages : bleu = succès S, rouge = échec E (notation du cours depuis le 5 décembre 2026). */
 :root {
   --papier: #f7f8fa;
   --carte: #ffffff;
@@ -201,8 +201,7 @@ th { font-family: var(--math); font-weight: 400; }
     const g = document.createElementNS(svgNS, "g");
     const x = 40 + i * 66, y = 440;
     g.innerHTML = `<rect x="${x}" y="${y}" width="50" height="50" rx="5" fill="var(${succes ? "--succes-fond" : "--echec-fond"})" stroke="var(${succes ? "--succes" : "--echec"})" stroke-width="2.5"/>` +
-      `<text x="${x + 25}" y="${y + 35}" text-anchor="middle" font-family="var(--math)" font-style="italic" font-size="28" fill="var(${succes ? "--succes" : "--echec"})">S</text>` +
-      (succes ? "" : `<line x1="${x + 16}" y1="${y + 11}" x2="${x + 34}" y2="${y + 11}" stroke="var(--echec)" stroke-width="2.2"/>`);
+      `<text x="${x + 25}" y="${y + 35}" text-anchor="middle" font-family="var(--math)" font-style="italic" font-size="28" fill="var(${succes ? "--succes" : "--echec"})">${succes ? "S" : "E"}</text>`;
     $("frise").appendChild(g);
     return { x: x + 25, y: y + 25 };
   }

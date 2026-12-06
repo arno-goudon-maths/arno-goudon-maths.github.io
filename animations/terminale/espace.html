@@ -25,6 +25,8 @@
   --plan: rgba(31, 95, 191, 0.13);
   --plan-bord: rgba(31, 95, 191, 0.45);
   --plan2: rgba(46, 125, 50, 0.12);
+  --violet: #7b2cbf;
+  --gris-plan: rgba(93, 102, 114, 0.13);
   --math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
   --ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
 }
@@ -32,13 +34,13 @@
   :root:not([data-theme="light"]) {
     --papier: #14171c; --carte: #1c2027; --encre: #e8ebf0; --discret: #9aa4b1; --filet: #313844; --grille: #2a3039;
     --bleu: #6fa3f0; --rouge: #f07a7a; --vert: #7cc983; --orange: #f0a952;
-    --plan: rgba(111, 163, 240, 0.16); --plan-bord: rgba(111, 163, 240, 0.5); --plan2: rgba(124, 201, 131, 0.14); color-scheme: dark;
+    --plan: rgba(111, 163, 240, 0.16); --plan-bord: rgba(111, 163, 240, 0.5); --plan2: rgba(124, 201, 131, 0.14); --violet: #c08cf0; --gris-plan: rgba(154, 164, 177, 0.16); color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --papier: #14171c; --carte: #1c2027; --encre: #e8ebf0; --discret: #9aa4b1; --filet: #313844; --grille: #2a3039;
   --bleu: #6fa3f0; --rouge: #f07a7a; --vert: #7cc983; --orange: #f0a952;
-  --plan: rgba(111, 163, 240, 0.16); --plan-bord: rgba(111, 163, 240, 0.5); --plan2: rgba(124, 201, 131, 0.14); color-scheme: dark;
+  --plan: rgba(111, 163, 240, 0.16); --plan-bord: rgba(111, 163, 240, 0.5); --plan2: rgba(124, 201, 131, 0.14); --violet: #c08cf0; --gris-plan: rgba(154, 164, 177, 0.16); color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -69,6 +71,7 @@ canvas.survol { cursor: pointer; }
 .astuce { position: absolute; right: 12px; bottom: 8px; font-size: 12px; color: var(--discret); pointer-events: none; }
 .constat { font-size: 18px; text-align: center; min-height: 1.6em; }
 .constat b { font-family: var(--math); font-size: 20px; }
+.violet { color: var(--violet); }
 .bleu { color: var(--bleu); } .rouge { color: var(--rouge); } .vert { color: var(--vert); } .orange { color: var(--orange); }
 details { background: var(--carte); border: 1px solid var(--filet); border-radius: 10px; padding: 10px 16px; }
 summary { cursor: pointer; color: var(--discret); font-weight: 500; }
@@ -91,8 +94,15 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
   <div class="barre">
     <select id="scene" aria-label="Scène">
       <option value="param">Représentation paramétrique d'une droite</option>
-      <option value="cube">Positions relatives de deux droites</option>
+      <option value="cube">Positions relatives dans le cube</option>
     </select>
+    <div class="segments" id="modes" role="group" aria-label="Ce que l'on compare">
+      <button type="button" data-mode="dd">Deux droites</button>
+      <button type="button" data-mode="dp">Droite et plan</button>
+      <button type="button" data-mode="pp">Deux plans</button>
+      <button type="button" data-mode="pts">Quatre points</button>
+    </div>
+    <button type="button" id="effacer">Effacer</button>
     <div class="reglage" id="zone-t">
       <label for="tt">t</label>
       <input type="range" id="tt" min="-3" max="3" step="0.1" value="1.5">
@@ -103,7 +113,7 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
 
   <div class="scene">
     <canvas id="toile" role="img" aria-label="Scène en trois dimensions, que l'on fait tourner en la faisant glisser"></canvas>
-    <span class="astuce">Faites glisser pour tourner</span>
+    <span class="astuce" id="astuce">Faites glisser pour tourner</span>
   </div>
 
   <div class="constat" id="constat" role="status" aria-live="polite"></div>
@@ -123,8 +133,12 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
       <p id="test-N"></p>
     </div>
     <div class="plus" id="plus-cube">
-      <p>Deux droites de l'espace sont <b>sécantes</b> (un seul point commun), <b>parallèles</b> (strictement ou confondues) ou <b>non coplanaires</b> (aucun plan ne les contient).
-        Quand elles sont coplanaires, la scène affiche le plan qui les contient.</p>
+      <p>Deux droites de l'espace sont <b>sécantes</b> (un seul point commun), <b>parallèles</b> (strictement ou confondues) ou <b>non coplanaires</b> (aucun plan ne les contient) ;
+        quand elles sont coplanaires, la scène affiche en gris le plan qui les contient.</p>
+      <p>Une droite et un plan sont <b>sécants</b> (un seul point commun), <b>strictement parallèles</b> ou la droite est <b>incluse</b> dans le plan.
+        Deux plans sont <b>sécants</b> selon une droite (en violet), <b>strictement parallèles</b> ou <b>confondus</b>.</p>
+      <p class="note">Chaque droite et chaque plan se prolongent au-delà du cube ; la partie dans le cube est plus foncée (pour un plan, c'est sa section par le cube).
+        Ce qui est caché derrière un plan est en pointillés, comme dans les figures du cours.</p>
     </div>
   </details>
 </div>
@@ -204,7 +218,13 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
   // État des deux scènes
   // ---------------------------------------------------------------
   // l'ancre #cube (QR code du cours, 1.2) ouvre directement les positions relatives de deux droites
-  const etat = { scene: location.hash === "#cube" ? "cube" : "param", t: 1.5, sel: [6, 0, 1, 7] };
+  // #droite-plan, #plans, #points ouvrent directement les autres comparaisons
+  const ANCRES = { "#cube": "dd", "#droite-plan": "dp", "#plans": "pp", "#points": "pts" };
+  const DEPART = { dd: [0, 1, 2, 6], dp: [4, 6, 0, 1, 2], pp: [0, 1, 6, 4, 5, 2], pts: [0, 2, 5, 7] };
+  const modeInitial = ANCRES[location.hash] || "dd";
+  const etat = { scene: ANCRES[location.hash] ? "cube" : "param", t: 1.5, mode: modeInitial, sel: DEPART[modeInitial].slice() };
+  // nombre de sommets de chaque objet : bleu puis orange
+  const TAILLES = { dd: [2, 2], dp: [2, 3], pp: [3, 3], pts: [3, 1] };
   const lire = ids => ids.map(id => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; });
   const CUBE = [[0, 0, 0], [4, 0, 0], [4, 4, 0], [0, 4, 0], [0, 0, 4], [4, 0, 4], [4, 4, 4], [0, 4, 4]];
   const NOMS = "ABCDEFGH";
@@ -216,7 +236,7 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
   let couleurs = {};
   function lireCouleurs() {
     const s = getComputedStyle(document.documentElement);
-    for (const k of ["encre", "discret", "grille", "bleu", "rouge", "vert", "orange", "plan", "plan-bord", "plan2", "carte"]) couleurs[k] = s.getPropertyValue(`--${k}`).trim();
+    for (const k of ["encre", "discret", "grille", "bleu", "rouge", "vert", "orange", "plan", "plan-bord", "plan2", "carte", "violet", "gris-plan"]) couleurs[k] = s.getPropertyValue(`--${k}`).trim();
   }
   function trait(P, Q, coul, larg = 2, tirets = null) {
     const a = proj(P), b = proj(Q);
@@ -320,70 +340,229 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
       + ` → ${ok ? `<b class="vert">N ∈ d</b> (pour <i>t</i> = ${fr(nums[0] ?? 0, 3)})` : `<b class="rouge">N ∉ d</b> : les trois équations ne donnent pas le même <i>t</i>.`}`;
   }
 
-  // ---------- scène 2 : positions relatives de deux droites dans le cube ----------
-  function sceneCube() {
-    cadrer(CUBE.concat([[-1, -1, -1], [5, 5, 5]]));
-    // le cube
-    for (const [i, j] of ARETES) trait(CUBE[i], CUBE[j], couleurs.discret, 1.4);
-    const sel = etat.sel;
-    const droites = [];
-    if (sel.length >= 2 && sel[0] !== sel[1]) droites.push({ P: CUBE[sel[0]], w: sub(CUBE[sel[1]], CUBE[sel[0]]), coul: couleurs.bleu, nom: `(${NOMS[sel[0]]}${NOMS[sel[1]]})` });
-    if (sel.length >= 4 && sel[2] !== sel[3]) droites.push({ P: CUBE[sel[2]], w: sub(CUBE[sel[3]], CUBE[sel[2]]), coul: couleurs.rouge, nom: `(${NOMS[sel[2]]}${NOMS[sel[3]]})` });
-    const bout = (D, s) => add(D.P, mul(D.w, s));
-    let message = "";
-    if (droites.length === 2) {
-      const [D1, D2] = droites, c = cross(D1.w, D2.w), PQ = sub(D2.P, D1.P);
-      const echelleL = Math.max(norme(D1.w), norme(D2.w));
-      let plan = null, I = null;
-      if (norme(c) < 1e-9) {
-        const confondues = norme(cross(PQ, D1.w)) < 1e-9;
-        message = confondues ? `${D1.nom} et ${D2.nom} sont <b>confondues</b>.` : `${D1.nom} et ${D2.nom} sont <b>strictement parallèles</b> : elles sont coplanaires, sans point commun.`;
-        if (!confondues) plan = unit(cross(D1.w, PQ));
-      } else if (Math.abs(dot(PQ, c)) < 1e-9) {
-        // point d'intersection : D1.P + s D1.w = D2.P + r D2.w
-        const a = dot(D1.w, D1.w), b = dot(D1.w, D2.w), cc = dot(D2.w, D2.w), d1 = dot(PQ, D1.w), d2 = dot(PQ, D2.w);
-        const s = (d1 * cc - d2 * b) / (a * cc - b * b);
-        I = bout(D1, s); plan = unit(c);
-        message = `${D1.nom} et ${D2.nom} sont <b>sécantes</b> : elles sont coplanaires et se coupent en un point.`;
-      } else {
-        message = `${D1.nom} et ${D2.nom} sont <b>non coplanaires</b> : aucun plan ne les contient. Faites tourner le cube : elles ne se coupent jamais.`;
-      }
-      // le plan qui contient les deux droites
-      if (plan) {
-        const [e1, e2] = baseDuPlan(plan), O = D1.P;
-        const pts = [bout(D1, -0.3), bout(D1, 1.3), bout(D2, -0.3), bout(D2, 1.3)].concat(I ? [I] : []);
-        const co = pts.map(P => [dot(sub(P, O), e1), dot(sub(P, O), e2)]);
-        const m = 0.6, a0 = Math.min(...co.map(c => c[0])) - m, a1 = Math.max(...co.map(c => c[0])) + m, b0 = Math.min(...co.map(c => c[1])) - m, b1 = Math.max(...co.map(c => c[1])) + m;
-        const S = (x, y) => add(O, add(mul(e1, x), mul(e2, y)));
-        polygone([S(a0, b0), S(a1, b0), S(a1, b1), S(a0, b1)], couleurs.plan2, couleurs.vert);
-      }
-      for (const D of droites) trait(bout(D, -0.6), bout(D, 1.6), D.coul, 3);
-      if (I) point(I, couleurs.vert, "I", 6.5, [10, 20]);
-      void echelleL;
-    } else if (droites.length === 1) {
-      const D = droites[0];
-      trait(bout(D, -0.6), bout(D, 1.6), D.coul, 3);
-      message = `Droite bleue : ${D.nom}. Cliquez deux sommets pour la droite rouge.`;
-    } else {
-      message = "Cliquez deux sommets pour tracer la droite bleue.";
+  // ---------- scène 2 : positions relatives dans le cube (constructeur libre) ----------
+  // On clique les sommets : chaque droite et chaque plan se prolongent dans une « boîte » plus grande que le cube.
+  const EPS = 1e-9;
+  const BOITE0 = [-1.5, 5.5];
+  const FACES = [   // faces du cube : sommets, normale sortante
+    { s: [0, 1, 2, 3], n: [0, 0, -1] }, { s: [4, 5, 6, 7], n: [0, 0, 1] }, { s: [0, 1, 5, 4], n: [0, -1, 0] },
+    { s: [3, 2, 6, 7], n: [0, 1, 0] }, { s: [0, 3, 7, 4], n: [-1, 0, 0] }, { s: [1, 2, 6, 5], n: [1, 0, 0] }];
+  const egal = (P, Q) => norme(sub(P, Q)) < 1e-7;
+  const nomPoint = P => { const i = CUBE.findIndex(S => egal(S, P)); return i >= 0 ? NOMS[i] : null; };
+  const surDroite = (X, D) => norme(cross(sub(X, D.P), D.w)) < 1e-7;
+  const dansPlan = (X, Pl) => Math.abs(dot(sub(X, Pl.P), Pl.n)) < 1e-7;
+
+  // segment de la droite P + s w contenu dans la boîte [a, b]^3
+  function segmentBoite(P, w, a, b) {
+    let s0 = -Infinity, s1 = Infinity;
+    for (let i = 0; i < 3; i++) {
+      if (Math.abs(w[i]) < EPS) { if (P[i] < a - EPS || P[i] > b + EPS) return null; continue; }
+      let u = (a - P[i]) / w[i], v = (b - P[i]) / w[i]; if (u > v) [u, v] = [v, u];
+      s0 = Math.max(s0, u); s1 = Math.min(s1, v);
     }
-    // les sommets, cliquables
+    return s1 - s0 > EPS ? [add(P, mul(w, s0)), add(P, mul(w, s1))] : null;
+  }
+  // polygone d'intersection du plan (P, n) avec la boîte [a, b]^3
+  function polygoneBoite(P, n, a, b) {
+    const sommets = [];
+    for (const x of [a, b]) for (const y of [a, b]) for (const z of [a, b]) sommets.push([x, y, z]);
+    const pts = [];
+    for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) {
+      const A = sommets[i], B = sommets[j];
+      if ([0, 1, 2].filter(k => A[k] !== B[k]).length !== 1) continue;   // arête de la boîte
+      const fa = dot(sub(A, P), n), fb = dot(sub(B, P), n);
+      if (Math.abs(fa) < EPS) pts.push(A);
+      if (fa * fb < -EPS * EPS) pts.push(add(A, mul(sub(B, A), fa / (fa - fb))));
+    }
+    const uniques = pts.filter((X, k) => pts.findIndex(Y => egal(X, Y)) === k);
+    if (uniques.length < 3) return null;
+    const G = mul(uniques.reduce(add, [0, 0, 0]), 1 / uniques.length), [e1, e2] = baseDuPlan(unit(n));
+    return uniques.sort((X, Y) => Math.atan2(dot(sub(X, G), e2), dot(sub(X, G), e1)) - Math.atan2(dot(sub(Y, G), e2), dot(sub(Y, G), e1)));
+  }
+  // morceau d'un polygone plan du côté signe·((X − P)·n) ≥ 0
+  function couper(poly, P, n, signe) {
+    const res = [], f = X => signe * dot(sub(X, P), n);
+    poly.forEach((A, k) => {
+      const B = poly[(k + 1) % poly.length], fa = f(A), fb = f(B);
+      if (fa >= -EPS) res.push(A);
+      if ((fa > EPS && fb < -EPS) || (fa < -EPS && fb > EPS)) res.push(add(A, mul(sub(B, A), fa / (fa - fb))));
+    });
+    return res.length >= 3 ? res : null;
+  }
+  function dans2D(x, y, poly2) {
+    let dedans = false;
+    for (let i = 0, j = poly2.length - 1; i < poly2.length; j = i++) {
+      const [xi, yi] = poly2[i], [xj, yj] = poly2[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) dedans = !dedans;
+    }
+    return dedans;
+  }
+  function remplir(poly, fond, bord, larg = 1.2) {
+    if (!poly) return;
+    ctx.beginPath();
+    poly.forEach((P, i) => { const a = proj(P); i ? ctx.lineTo(a[0], a[1]) : ctx.moveTo(a[0], a[1]); });
+    ctx.closePath(); ctx.fillStyle = fond; ctx.fill();
+    if (bord) { ctx.strokeStyle = bord; ctx.lineWidth = larg; ctx.stroke(); }
+  }
+
+  function construireObjets() {
+    const [n1, n2] = TAILLES[etat.mode], sel = etat.sel, objets = [];
+    const couls = [couleurs.bleu, couleurs.orange];
+    [[0, n1], [n1, n1 + n2]].forEach(([d, f], k) => {
+      const ids = sel.slice(d, f);
+      if (ids.length === 0) return;
+      const P = ids.map(i => CUBE[i]), nom = ids.map(i => NOMS[i]).join("");
+      if (etat.mode === "pts" && k === 1) { objets.push({ type: "point", P: P[0], nom, coul: couls[k], complet: true }); return; }
+      if (ids.length === 2 && f - d === 2) objets.push({ type: "droite", P: P[0], w: sub(P[1], P[0]), nom: `(${nom})`, coul: couls[k], complet: true });
+      else if (ids.length === 3) objets.push({ type: "plan", P: P[0], n: cross(sub(P[1], P[0]), sub(P[2], P[0])), nom: `(${nom})`, coul: couls[k], complet: true });
+      else objets.push({ type: "partiel", coul: couls[k], complet: false });
+    });
+    return objets;
+  }
+
+  function sceneCube() {
+    const objets = construireObjets().filter(o => o.complet);
+    const droites = objets.filter(o => o.type === "droite"), plans = objets.filter(o => o.type === "plan");
+    // ----- analyse : position relative, points et droite d'intersection, plan commun -----
+    let message = "", M = null, inter = null, planCommun = null;
+    const B = (o, c = "") => `<b class="${c}">${o.nom}</b>`;
+    const cls = o => (o.coul === couleurs.bleu ? "bleu" : "orange");
+    const nomM = P => nomPoint(P) || "M";
+    if (etat.mode === "dd" && droites.length === 2) {
+      const [d1, d2] = droites, c = cross(d1.w, d2.w), PQ = sub(d2.P, d1.P), n1 = B(d1, cls(d1)), n2 = B(d2, cls(d2));
+      if (norme(c) < EPS) {
+        if (surDroite(d2.P, d1)) message = `${n1} et ${n2} sont <b>confondues</b>.`;
+        else { planCommun = { P: d1.P, n: cross(d1.w, PQ) }; message = `${n1} et ${n2} sont <b>strictement parallèles</b> : elles sont coplanaires (plan gris) et ${n1} ∩ ${n2} = ∅.`; }
+      } else if (Math.abs(dot(PQ, c)) < 1e-7) {
+        const a = dot(d1.w, d1.w), b = dot(d1.w, d2.w), cc = dot(d2.w, d2.w), e1 = dot(PQ, d1.w), e2 = dot(PQ, d2.w);
+        M = add(d1.P, mul(d1.w, (e1 * cc - e2 * b) / (a * cc - b * b))); planCommun = { P: d1.P, n: c };
+        message = `${n1} et ${n2} sont <b>sécantes en <span class="violet"><i>${nomM(M)}</i></span></b> : elles sont coplanaires (plan gris).`;
+      } else message = `${n1} et ${n2} ne sont ni sécantes, ni parallèles : elles sont <b>non coplanaires</b> et ${n1} ∩ ${n2} = ∅. Faites tourner : elles ne se rencontrent jamais.`;
+    } else if (etat.mode === "dp" && droites.length === 1 && plans.length === 1) {
+      const [d] = droites, [p] = plans, wn = dot(d.w, p.n), nd = B(d, cls(d)), np = B(p, cls(p));
+      if (Math.abs(wn) < EPS) message = dansPlan(d.P, p) ? `La droite ${nd} est <b>incluse</b> dans le plan ${np} : ${nd} ⊂ ${np}.` : `La droite ${nd} et le plan ${np} sont <b>strictement parallèles</b> : ${nd} ∩ ${np} = ∅.`;
+      else { M = add(d.P, mul(d.w, -dot(sub(d.P, p.P), p.n) / wn)); message = `La droite ${nd} et le plan ${np} sont <b>sécants en <span class="violet"><i>${nomM(M)}</i></span></b>.`; }
+    } else if (etat.mode === "pp" && plans.length === 2) {
+      const [p1, p2] = plans, c = cross(p1.n, p2.n), n1 = B(p1, cls(p1)), n2 = B(p2, cls(p2));
+      if (norme(c) < EPS) message = dansPlan(p2.P, p1) ? `Les plans ${n1} et ${n2} sont <b>confondus</b>.` : `Les plans ${n1} et ${n2} sont <b>strictement parallèles</b> : ${n1} ∩ ${n2} = ∅.`;
+      else {
+        // un point commun : on résout dans la direction p1.n, p2.n
+        const d1 = dot(p1.n, p1.P), d2 = dot(p2.n, p2.P), a = dot(p1.n, p1.n), b = dot(p1.n, p2.n), cc = dot(p2.n, p2.n), det = a * cc - b * b;
+        const P0 = add(mul(p1.n, (d1 * cc - d2 * b) / det), mul(p2.n, (d2 * a - d1 * b) / det));
+        inter = { P: P0, w: c };
+        const sur = CUBE.map((S, i) => surDroite(S, inter) ? NOMS[i] : null).filter(Boolean);
+        const nomD = sur.length >= 2 ? `(${sur[0]}${sur[1]})` : "d";
+        message = `Les plans ${n1} et ${n2} sont <b>sécants selon la droite <span class="violet">${nomD === "d" ? "<i>d</i>" : nomD}</span></b> : ${n1} ∩ ${n2} = <b class="violet">${nomD === "d" ? "<i>d</i>" : nomD}</b>.`;
+      }
+    } else if (etat.mode === "pts" && plans.length === 1 && objets.some(o => o.type === "point")) {
+      const p = plans[0], q = objets.find(o => o.type === "point"), ids = etat.sel.map(i => NOMS[i]);
+      const liste = `<span class="bleu m">${ids.slice(0, 3).map(x => `<i>${x}</i>`).join(", ")}</span> et <span class="orange m"><i>${ids[3]}</i></span>`;
+      message = dansPlan(q.P, p) ? `${liste} sont <b>coplanaires</b> : <span class="orange m"><i>${ids[3]}</i></span> appartient au plan ${B(p, "bleu")}.`
+        : `${liste} ne sont <b>pas coplanaires</b> : <span class="orange m"><i>${ids[3]}</i></span> n'appartient pas au plan ${B(p, "bleu")}.`;
+    } else {
+      const [n1, n2] = TAILLES[etat.mode], k = etat.sel.length, mots = ["", "un sommet", "deux sommets", "trois sommets"];
+      const quoi = (n, c) => etat.mode === "pts" && c === "orange" ? `<span class="orange">le quatrième point</span>` : `<span class="${c}">${n === 2 ? "la droite" : "le plan"} ${c === "bleu" ? "bleue" : "orange"}</span>`.replace("le plan bleue", "le plan bleu");
+      message = k < n1 ? `Cliquez ${mots[n1 - k]} pour ${quoi(n1, "bleu")}.` : `Cliquez ${mots[n1 + n2 - k]} pour ${quoi(n2, "orange")}.`;
+    }
+
+    // ----- boîte de prolongement, cadrage -----
+    let [a, b] = BOITE0;
+    if (M) { a = Math.min(a, ...M.map(v => Math.floor(v) - 1)); b = Math.max(b, ...M.map(v => Math.ceil(v) + 1)); }
+    cadrer([[a, a, a], [b, b, b]].map(P => add(mul(P, 0.66), mul([2, 2, 2], 0.34))));
+
+    // ----- plans : prolongement (boîte) et section du cube, découpés par l'autre plan -----
+    const tousPlans = plans.map(p => ({ ...p, grand: polygoneBoite(p.P, p.n, a, b), section: polygoneBoite(p.P, p.n, 0, 4), fond: p.coul }));
+    if (planCommun) tousPlans.push({ ...planCommun, grand: polygoneBoite(planCommun.P, planCommun.n, a, b), section: null, gris: true });
+    const devant = (X, p) => Math.sign(dot(sub(X, p.P), p.n)) === Math.sign(dot(AX.e, p.n));   // X du côté du spectateur
+    const morceaux = [];
+    tousPlans.forEach((p, k) => {
+      const autre = tousPlans.length === 2 ? tousPlans[1 - k] : null;
+      if (autre && inter) {
+        for (const signe of [1, -1]) {
+          const g = p.grand && couper(p.grand, autre.P, autre.n, signe), s = p.section && couper(p.section, autre.P, autre.n, signe);
+          if (!g) continue;
+          const G = mul(g.reduce(add, [0, 0, 0]), 1 / g.length);
+          morceaux.push({ p, g, s, rang: devant(G, autre) ? 1 : 0 });
+        }
+      } else {
+        const rang = autre && !inter ? (devant(p.P, autre) ? 1 : 0) : 0;
+        morceaux.push({ p, g: p.grand, s: p.section, rang });
+      }
+    });
+    morceaux.sort((u, v) => u.rang - v.rang);
+
+    // arêtes du cube : cachées (faces arrière) en pointillés, d'abord
+    const faceArriere = FACES.map(F => dot(F.n, AX.e) < 0);
+    const cachee = (i, j) => FACES.every((F, k) => !(F.s.includes(i) && F.s.includes(j)) || faceArriere[k]);
+    for (const [i, j] of ARETES) if (cachee(i, j)) trait(CUBE[i], CUBE[j], couleurs.discret, 1.2, [5, 5]);
+    for (const m of morceaux) {
+      if (m.p.gris) { remplir(m.g, couleurs["gris-plan"], null); continue; }
+      ctx.globalAlpha = 0.16; remplir(m.g, m.p.fond, null); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.30; remplir(m.s, m.p.fond, null); ctx.globalAlpha = 1;
+      if (m.s) { ctx.globalAlpha = 0.9; remplir(m.s, "rgba(0,0,0,0)", m.p.fond, 1.8); ctx.globalAlpha = 1; }
+    }
+    for (const [i, j] of ARETES) if (!cachee(i, j)) trait(CUBE[i], CUBE[j], couleurs.discret, 1.4);
+
+    // ----- droites : prolongées dans la boîte ; ce qui est derrière un plan, en pointillés -----
+    const ecrans = plans.map(p => ({ p, poly2: (p.grand || []).map(proj) }));
+    const cacheePar = X => ecrans.some(({ p, poly2 }) => !dansPlan(X, p) && !devant(X, p) && poly2.length > 2 && dans2D(...proj(X).slice(0, 2), poly2));
+    const tracerDroite = (P, w, coul, larg) => {
+      const seg = segmentBoite(P, w, a, b); if (!seg) return;
+      const N = 80;
+      for (let k = 0; k < N; k++) {
+        const X = add(seg[0], mul(sub(seg[1], seg[0]), k / N)), Y = add(seg[0], mul(sub(seg[1], seg[0]), (k + 1) / N));
+        const milieu = mul(add(X, Y), 0.5), dansCube = milieu.every(v => v >= -EPS && v <= 4 + EPS);
+        const cache = cacheePar(milieu);
+        ctx.globalAlpha = cache ? 0.55 : dansCube ? 1 : 0.75;
+        trait(X, Y, coul, cache ? larg * 0.6 : dansCube ? larg : larg * 0.75, cache ? [4, 4] : null);
+        ctx.globalAlpha = 1;
+      }
+    };
+    for (const d of droites) tracerDroite(d.P, d.w, d.coul, 3.2);
+    if (inter) tracerDroite(inter.P, inter.w, couleurs.violet, 3.6);
+    if (M && !nomPoint(M)) {   // le nom M là où il ne gêne aucun sommet
+      const m = proj(M), autres = CUBE.map(proj);
+      let mieux = [12, 22], score = -1;
+      for (let k = 0; k < 8; k++) {
+        const ang = k * Math.PI / 4, dx = 20 * Math.cos(ang) - 6, dy = 20 * Math.sin(ang) + 7;
+        const s = Math.min(...autres.map(q => Math.hypot(m[0] + dx + 6 - q[0], m[1] + dy - 7 - q[1])));
+        if (s > score) { score = s; mieux = [dx, dy]; }
+      }
+      point(M, couleurs.violet, "M", 7, mieux);
+    }
+
+    // ----- sommets cliquables -----
+    const [n1] = TAILLES[etat.mode];
     CUBE.forEach((P, i) => {
-      const choisi = sel.indexOf(i), coul = choisi === -1 ? couleurs.encre : choisi < 2 ? couleurs.bleu : couleurs.rouge;
-      const a = proj(P), dc = sub(P, [2, 2, 2]);
+      const pos = etat.sel.map((s, k) => (s === i ? k : -1)).filter(k => k >= 0);
+      let coul = couleurs.encre;
+      if (pos.some(k => k < n1)) coul = couleurs.bleu;
+      if (pos.some(k => k >= n1)) coul = pos.some(k => k < n1) ? couleurs.violet : couleurs.orange;
+      if (M && egal(M, P)) coul = couleurs.violet;
+      const dc = sub(P, [2, 2, 2]);
       const off = [dot(dc, AX.r) >= 0 ? 10 : -24, dot(dc, AX.u) >= 0 ? -10 : 24];
-      point(P, coul, NOMS[i], choisi === -1 ? 5 : 7, off);
+      point(P, coul, NOMS[i], pos.length || (M && egal(M, P)) ? 7.5 : 5.5, off);
       poignees.push({ P, clic: () => choisirSommet(i) });
-      void a;
     });
     $("constat").innerHTML = message;
   }
   function choisirSommet(i) {
-    const sel = etat.sel.length >= 4 ? [] : etat.sel.slice();
+    const [n1, n2] = TAILLES[etat.mode];
+    let sel = etat.sel.length >= n1 + n2 ? [] : etat.sel.slice();
+    const objetCourant = sel.length < n1 ? sel : sel.slice(n1);
+    if (objetCourant.includes(i)) return;                         // deux fois le même sommet dans un objet : ignoré
+    if (etat.mode === "pts" && sel.includes(i)) return;           // quatre points distincts
     sel.push(i);
     etat.sel = sel;
     dessiner();
   }
+  function choisirMode(m) {
+    etat.mode = m; etat.sel = [];
+    document.querySelectorAll("#modes button").forEach(bt => bt.setAttribute("aria-pressed", bt.dataset.mode === m));
+    dessiner();
+  }
+  document.querySelectorAll("#modes button").forEach(bt => bt.addEventListener("click", () => choisirMode(bt.dataset.mode)));
+  $("effacer").addEventListener("click", () => { etat.sel = []; dessiner(); });
 
   // ---------------------------------------------------------------
   // Souris et doigt : tourner la scène, ou déplacer une poignée
@@ -419,13 +598,15 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
   // ---------------------------------------------------------------
   const CHAPEAUX = {
     param: "Faites glisser le point <i>M</i> sur la droite <i>d</i>, ou le curseur <i>t</i> : chaque valeur de <i>t</i> donne un point de <i>d</i>, et réciproquement. Faites tourner la scène pour la voir sous tous les angles.",
-    cube: "Cliquez deux sommets du cube pour tracer une droite, puis deux autres pour une seconde droite. Faites tourner le cube : deux droites qui semblent se couper peuvent n'avoir aucun point commun.",
+    cube: "Choisissez ce que vous comparez, puis cliquez les sommets du cube : chaque droite et chaque plan se prolongent au-delà du cube. Faites tourner la scène : ce qui semble se couper sur l'écran ne se coupe pas toujours dans l'espace.",
   };
   function changerScene() {
     const s = etat.scene;
     $("scene").value = s;
     $("chapeau").innerHTML = CHAPEAUX[s];
     $("zone-t").hidden = s !== "param";
+    $("modes").hidden = s !== "cube"; $("effacer").hidden = s !== "cube";
+    document.querySelectorAll("#modes button").forEach(bt => bt.setAttribute("aria-pressed", bt.dataset.mode === etat.mode));
     $("plus-param").hidden = s !== "param";
     $("plus-cube").hidden = s !== "cube";
     cam.az = VUE.az; cam.el = VUE.el;
