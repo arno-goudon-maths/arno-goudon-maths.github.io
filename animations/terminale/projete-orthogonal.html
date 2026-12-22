@@ -18,12 +18,12 @@
   --discret: #5d6672;
   --filet: #d9dee5;
   --grille: #e3e7ec;
-  --bleu: #1f5fbf;
-  --rouge: #c62828;
+  --bleu: #1a56db;
+  --rouge: #d81b2c;
   --vert: #2e7d32;
-  --orange: #d97706;
-  --plan: rgba(31, 95, 191, 0.13);
-  --plan-bord: rgba(31, 95, 191, 0.45);
+  --orange: #f07800;
+  --plan: rgba(26, 86, 219, 0.18);
+  --plan-bord: rgba(26, 86, 219, 0.6);
   --plan2: rgba(46, 125, 50, 0.12);
   --math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
   --ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
@@ -63,7 +63,7 @@ input[type="range"] { width: 100%; accent-color: var(--rouge); }
 .segments button + button { border-left: 1px solid var(--filet); }
 .segments button[aria-pressed="true"] { background: var(--encre); color: var(--carte); }
 .scene { position: relative; background: var(--carte); border: 1px solid var(--filet); border-radius: 12px; overflow: hidden; }
-canvas { display: block; width: 100%; height: min(62vh, 560px); min-height: 340px; touch-action: none; cursor: grab; }
+canvas { display: block; width: 100%; height: min(58vh, 560px); min-height: 340px; touch-action: none; cursor: grab; }
 canvas.prise { cursor: grabbing; }
 canvas.survol { cursor: pointer; }
 .astuce { position: absolute; right: 12px; bottom: 8px; font-size: 12px; color: var(--discret); pointer-events: none; }
@@ -77,6 +77,8 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
 .saisie { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-family: var(--math); font-size: 18px; }
 .saisie span { display: inline-flex; align-items: center; gap: 4px; }
 .systeme { font-family: var(--math); font-size: 18px; display: inline-grid; grid-template-columns: auto auto; gap: 0 6px; border-left: 2px solid var(--encre); padding-left: 10px; }
+.col { display: inline-grid; justify-items: center; vertical-align: middle; line-height: 1.15; padding: 1px 7px; margin-left: 3px; border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor; border-radius: 9px; font-family: var(--math); font-style: normal; }
+.col input[type=number] { width: 3.4em; padding: 1px 4px; font-size: 14px; text-align: center; margin: 1px 0; }
 .note { font-size: 13px; color: var(--discret); }
 .m { font-family: var(--math); }
 </style>
@@ -111,7 +113,7 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
       </div>
       <div class="saisie" id="saisie-droite">
         <span><i>d</i> passe par <i>A</i>(<input type="number" id="da" value="0"> ; <input type="number" id="db" value="4"> ; <input type="number" id="dc" value="3">)</span>
-        <span>dirigée par <span class="m"><i>u⃗</i></span>(<input type="number" id="dx" value="1"> ; <input type="number" id="dy" value="-2"> ; <input type="number" id="dz" value="0">)</span>
+        <span>dirigée par <span class="m"><i>u⃗</i></span><span class="col"><input type="number" id="dx" value="1"><input type="number" id="dy" value="-2"><input type="number" id="dz" value="0"></span></span>
       </div>
       <div class="saisie">
         <span><i>M</i>(<input type="number" id="mx" value="5"> ; <input type="number" id="my" value="4"> ; <input type="number" id="mz" value="5">)</span>
@@ -196,7 +198,7 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
   // ---------------------------------------------------------------
   // État de la scène
   // ---------------------------------------------------------------
-  const etat = { sur: "plan", K: null, Kt: null };
+  const etat = { sur: "plan", S: null, St: null };
   const lire = ids => ids.map(id => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; });
 
   // ---------------------------------------------------------------
@@ -260,7 +262,7 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
     const mins = [0, 1, 2].map(i => Math.min(...points.map(p => p[i]))), maxs = [0, 1, 2].map(i => Math.max(...points.map(p => p[i])));
     cam.C = mins.map((m, i) => (m + maxs[i]) / 2);
     const R = Math.max(...points.map(p => norme(sub(p, cam.C))), 1);
-    cam.echelle = Math.min(toile.clientWidth, toile.clientHeight) * 0.46 / R;
+    cam.echelle = Math.min(toile.clientWidth, toile.clientHeight) * 0.56 / R;
   }
 
   // poignées déplaçables de la scène courante : { P, test(sx, sy) → appliquer }
@@ -283,7 +285,7 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
     const M = lire(["mx", "my", "mz"]);
     $("saisie-plan").hidden = etat.sur !== "plan";
     $("saisie-droite").hidden = etat.sur !== "droite";
-    let H, Kpos, MH2, Hexact;
+    let H, Spos, MH2, Hexact;
     if (etat.sur === "plan") {
       const [a, b, c, d] = lire(["pa", "pb", "pc", "pd"]), n = [a, b, c], nn = dot(n, n);
       if (nn < 1e-9) { $("constat").textContent = "Le vecteur normal (a ; b ; c) ne peut pas être nul."; return; }
@@ -293,10 +295,10 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
       Hexact = [0, 1, 2].map(i => frac(Math.round(M[i] * nn - n[i] * k), nn));
       const [e1, e2] = baseDuPlan(n);
       const taille = Math.max(3.5, norme(sub(M, H)) * 0.9);
-      if (!etat.K) etat.K = add(H, add(mul(e1, taille * 0.6), mul(e2, taille * 0.35)));
-      // ramener K dans le plan si l'équation a changé
-      etat.K = sub(etat.K, mul(n, (dot(n, etat.K) + d) / nn));
-      Kpos = etat.K;
+      if (!etat.S) etat.S = add(H, add(mul(e1, taille * 0.15), mul(e2, taille * 0.6)));
+      // ramener S dans le plan si l'équation a changé
+      etat.S = sub(etat.S, mul(n, (dot(n, etat.S) + d) / nn));
+      Spos = etat.S;
       const S = (x, y) => add(H, add(mul(e1, x), mul(e2, y)));
       cadrer([S(-taille, -taille), S(taille, taille), M, H, [0, 0, 0]]);
       grilleSol(4); axes(3);
@@ -304,8 +306,8 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
       const coin = proj(S(taille * 0.85, -taille * 0.85)); texte("P", coin[0], coin[1], couleurs.bleu, 24);
       // la droite passant par M orthogonale à P
       trait(add(M, mul(unit(n), 1.2)), sub(H, mul(unit(n), 1.5)), couleurs.discret, 1.2, [5, 5]);
-      angleDroit(H, sub(M, H), sub(Kpos, H).every(v => Math.abs(v) < 1e-9) ? e1 : sub(Kpos, H), 0.35, couleurs.vert);
-      poignees.push({ P: Kpos, deplacer: R => { const X = rayonPlan(R, n, d); if (X) etat.K = X; } });
+      angleDroit(H, sub(M, H), sub(Spos, H).every(v => Math.abs(v) < 1e-9) ? e1 : sub(Spos, H), 0.6, couleurs.encre);
+      poignees.push({ P: Spos, deplacer: R => { const X = rayonPlan(R, n, d); if (X) etat.S = X; } });
     } else {
       const A = lire(["da", "db", "dc"]), u = lire(["dx", "dy", "dz"]), uu = dot(u, u);
       if (uu < 1e-9) { $("constat").textContent = "Le vecteur u⃗ ne peut pas être nul."; return; }
@@ -313,8 +315,8 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
       H = add(A, mul(u, k / uu));
       MH2 = [Math.round(dot(AM, AM) * uu - k * k), uu];
       Hexact = [0, 1, 2].map(i => frac(Math.round(A[i] * uu + u[i] * k), uu));
-      if (etat.Kt === null) etat.Kt = k / uu + 1.2;
-      Kpos = add(A, mul(u, etat.Kt));
+      if (etat.St === null) etat.St = k / uu + 1.5;
+      Spos = add(A, mul(u, etat.St));
       const P1 = add(H, mul(unit(u), -6)), P2 = add(H, mul(unit(u), 6));
       cadrer([P1, P2, M, [0, 0, 0]]);
       grilleSol(4); axes(3);
@@ -325,22 +327,22 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
       polygone([S(l0, -lg), S(l1, -lg), S(l1, lg), S(l0, lg)], couleurs.plan2, null);
       trait(P1, P2, couleurs.bleu, 2.6);
       const p2 = proj(P2); texte("d", p2[0] + 8, p2[1], couleurs.bleu, 22);
-      angleDroit(H, sub(M, H), u, 0.35, couleurs.vert);
-      poignees.push({ P: Kpos, deplacer: R => { const tt = rayonDroite(R, A, u); if (tt !== null) etat.Kt = tt; } });
+      angleDroit(H, sub(M, H), mul(u, -1), 0.55, couleurs.encre);
+      poignees.push({ P: Spos, deplacer: R => { const tt = rayonDroite(R, A, u); if (tt !== null) etat.St = tt; } });
     }
-    // aimanter K sur H quand on en est tout proche
-    if (norme(sub(Kpos, H)) < 0.18) { Kpos = H; if (etat.sur === "plan") etat.K = H; }
-    const MK = norme(sub(M, Kpos)), MH = Math.sqrt(MH2[0] / MH2[1]);
-    trait(M, Kpos, couleurs.orange, 2.4, [7, 5]);
-    trait(M, H, couleurs.vert, 3);
-    point(H, couleurs.vert, "H", 6, [10, 22]);
+    // aimanter S sur H quand on en est tout proche
+    if (norme(sub(Spos, H)) < 0.18) { Spos = H; if (etat.sur === "plan") etat.S = H; }
+    const MS = norme(sub(M, Spos)), MH = Math.sqrt(MH2[0] / MH2[1]);
+    trait(M, Spos, couleurs.orange, 2.4, [7, 5]);
+    trait(M, H, couleurs.rouge, 3);
+    point(H, couleurs.rouge, "H", 6, etat.sur === "plan" ? [-26, 6] : [-28, 4]);
     point(M, couleurs.encre, "M", 6.5, [10, -10]);
-    if (norme(sub(Kpos, H)) > 1e-6) point(Kpos, couleurs.orange, "K", 9, [12, -12]);
+    if (norme(sub(Spos, H)) > 1e-6) point(Spos, couleurs.orange, "S", 9, [12, -12]);
 
     const surQuoi = etat.sur === "plan" ? "du plan <i>P</i>" : "de la droite <i>d</i>";
-    $("constat").innerHTML = norme(sub(Kpos, H)) < 1e-6
-      ? `<span class="vert"><i>K</i> = <i>H</i></span> : c'est le point ${surQuoi} le plus proche de <i>M</i>. Distance : <b class="vert">${racine(MH2[0], MH2[1])}</b>.`
-      : `Faites glisser <span class="orange"><i>K</i></span> ${etat.sur === "plan" ? "dans le plan" : "sur la droite"} : <span class="orange"><i>MK</i> ≈ <b>${fr(MK, 2)}</b></span> &gt; <span class="vert"><i>MH</i> ≈ <b>${fr(MH, 2)}</b></span>.`;
+    $("constat").innerHTML = norme(sub(Spos, H)) < 1e-6
+      ? `<span class="rouge"><i>S</i> = <i>H</i></span> : c'est le point ${surQuoi} le plus proche de <i>M</i>. Distance : <b class="rouge">${racine(MH2[0], MH2[1])}</b>.`
+      : `Faites glisser <span class="orange"><i>S</i></span> ${etat.sur === "plan" ? "dans le plan" : "sur la droite"} : <span class="orange"><i>MS</i> ≈ <b>${fr(MS, 2)}</b></span> &gt; <span class="rouge"><i>MH</i> ${Math.abs(MH * 100 - Math.round(MH * 100)) < 1e-7 ? "=" : "≈"} <b>${fr(MH, 2)}</b></span>.`;
     $("resultat-proj").innerHTML = `Projeté orthogonal : <b><i>H</i>(${Hexact.join(" ; ")})</b>, et la distance de <i>M</i> ${etat.sur === "plan" ? "au plan <i>P</i>" : "à la droite <i>d</i>"} vaut <b><i>MH</i> = ${racine(MH2[0], MH2[1])}</b>.`;
   }
 
@@ -376,19 +378,22 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
   // ---------------------------------------------------------------
   // Commandes
   // ---------------------------------------------------------------
-  $("chapeau").innerHTML = "Le projeté orthogonal <i>H</i> de <i>M</i> est le point le plus proche de <i>M</i>. Faites glisser <i>K</i> et regardez la distance <i>MK</i> : elle est toujours plus grande que <i>MH</i>. Faites tourner la scène pour voir l'angle droit.";
+  $("chapeau").innerHTML = "Le projeté orthogonal <i>H</i> de <i>M</i> est le point le plus proche de <i>M</i>. Faites glisser <i>S</i> et regardez la distance <i>MS</i> : elle est toujours plus grande que <i>MH</i>. Faites tourner la scène pour voir l'angle droit.";
   $("vue").addEventListener("click", () => { cam.az = VUE.az; cam.el = VUE.el; dessiner(); });
-  document.querySelectorAll("[data-sur]").forEach(b => b.addEventListener("click", () => {
-    etat.sur = b.dataset.sur; etat.K = null; etat.Kt = null;
-    document.querySelectorAll("[data-sur]").forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+  function choisir(sur) {
+    etat.sur = sur; etat.S = null; etat.St = null;
+    document.querySelectorAll("[data-sur]").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.sur === sur)));
     dessiner();
-  }));
-  document.querySelectorAll("input[type=number]").forEach(i => i.addEventListener("input", () => { if (["mx", "my", "mz", "pa", "pb", "pc", "pd", "da", "db", "dc", "dx", "dy", "dz"].includes(i.id)) { etat.K = null; etat.Kt = null; } dessiner(); }));
+  }
+  document.querySelectorAll("[data-sur]").forEach(b => b.addEventListener("click", () => choisir(b.dataset.sur)));
+  // ancre des QR codes du cours : #droite (partie 6.1), sinon le plan (partie 6.2)
+  window.addEventListener("hashchange", () => { if (location.hash === "#droite" || location.hash === "#plan") choisir(location.hash.slice(1)); });
+  document.querySelectorAll("input[type=number]").forEach(i => i.addEventListener("input", () => { if (["mx", "my", "mz", "pa", "pb", "pc", "pd", "da", "db", "dc", "dx", "dy", "dz"].includes(i.id)) { etat.S = null; etat.St = null; } dessiner(); }));
   new ResizeObserver(() => dessiner()).observe(toile);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", dessiner);
   new MutationObserver(dessiner).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-  dessiner();
+  choisir(location.hash === "#droite" ? "droite" : "plan");
 })();
 </script>
 

@@ -59,10 +59,12 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
 .vec::before { content: ""; position: absolute; left: .04em; right: .12em; top: .1em; border-top: 1.2px solid currentColor; }
 .vec::after { content: ""; position: absolute; right: 0; top: calc(.1em - .19em); border: .19em solid transparent; border-left: .3em solid currentColor; border-right: 0; }
 
-#toile { height: min(58vh, 540px); cursor: grab; }
+#toile { height: min(52vh, 540px); min-height: 320px; cursor: grab; }
 #toile.saisie { cursor: grabbing; }
 .coefs { display: inline-flex; gap: 4px; align-items: center; font-family: var(--math); font-size: 16px; }
 .coefs input { width: 3.3em; text-align: center; }
+.col { display: inline-grid; justify-items: center; vertical-align: middle; line-height: 1.15; padding: 1px 7px; margin-left: 3px; border-left: 1.5px solid currentColor; border-right: 1.5px solid currentColor; border-radius: 9px; font-family: var(--math); font-style: normal; }
+.col input[type=number] { width: 3.4em; padding: 1px 4px; font-size: 14px; text-align: center; margin: 1px 0; }
 .eq { font-family: var(--math); font-size: 18px; }
 .scene[hidden] { display: none; }
 </style>
@@ -77,18 +79,17 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
   <p class="chapeau" id="chapeau"></p>
 
   <div class="barre scene" id="b1">
-    <span class="coefs"><span class="r"><span class="vec">n</span></span>( <input id="a" type="number" value="2" min="-4" max="4"> ; <input id="b" type="number" value="1" min="-4" max="4"> ; <input id="c" type="number" value="2" min="-4" max="4"> )</span>
+    <span class="coefs"><span class="r"><span class="vec">n</span></span><span class="col"><input id="a" type="number" value="2" min="-4" max="4" aria-label="abscisse de n"><input id="b" type="number" value="1" min="-4" max="4" aria-label="ordonnée de n"><input id="c" type="number" value="2" min="-4" max="4" aria-label="cote de n"></span></span>
     <span class="coefs"><i>A</i>( <input id="xa" type="number" value="1" min="-4" max="4"> ; <input id="ya" type="number" value="1" min="-4" max="4"> ; <input id="za" type="number" value="1" min="-4" max="4"> )</span>
     <label>Décoller <i class="m">M</i> du plan <input id="h" type="range" min="-3" max="3" step="0.1" value="0"></label>
   </div>
   <div class="barre scene" id="b2" hidden>
     <label for="ex">Exemple :
       <select id="ex">
-        <option value="0">Exemple 1 du cours</option>
-        <option value="1">Exemple 2 du cours</option>
-        <option value="2">Deux plans parallèles</option>
-        <option value="3">Deux plans perpendiculaires</option>
-        <option value="4">Deux plans confondus</option>
+        <option value="0">Deux plans sécants</option>
+        <option value="1">Deux plans perpendiculaires</option>
+        <option value="2">Deux plans strictement parallèles</option>
+        <option value="3">Deux plans confondus</option>
       </select>
     </label>
     <span class="coefs"><i>P</i>₁ : <input id="p1a" type="number"><i>x</i> + <input id="p1b" type="number"><i>y</i> + <input id="p1c" type="number"><i>z</i> + <input id="p1d" type="number"> = 0</span>
@@ -100,9 +101,9 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
 
   <details>
     <summary>Pour aller plus loin</summary>
-    <p><b>De la définition à l'équation.</b> Si <span class="r"><span class="vec">n</span></span>(<span class="m">a</span> ; <span class="m">b</span> ; <span class="m">c</span>) est normal à <span class="m">P</span> et <span class="m">A</span> ∈ <span class="m">P</span>, alors <span class="m">M</span>(<span class="m">x</span> ; <span class="m">y</span> ; <span class="m">z</span>) ∈ <span class="m">P</span> ⟺ <span class="b"><span class="vec">AM</span></span> · <span class="r"><span class="vec">n</span></span> = 0 ⟺ <span class="m">a</span>(<span class="m">x</span> − <span class="m">x<sub>A</sub></span>) + <span class="m">b</span>(<span class="m">y</span> − <span class="m">y<sub>A</sub></span>) + <span class="m">c</span>(<span class="m">z</span> − <span class="m">z<sub>A</sub></span>) = 0 ⟺ <span class="m">ax</span> + <span class="m">by</span> + <span class="m">cz</span> + <span class="m">d</span> = 0, avec <span class="m">d</span> = −(<span class="m">ax<sub>A</sub></span> + <span class="m">by<sub>A</sub></span> + <span class="m">cz<sub>A</sub></span>).</p>
+    <p><b>De la définition à l'équation.</b> Si <span class="r"><span class="vec">n</span></span><span class="col"><i>a</i><i>b</i><i>c</i></span> est normal à <span class="m">P</span> et <span class="m">A</span> ∈ <span class="m">P</span>, alors <span class="m">M</span>(<span class="m">x</span> ; <span class="m">y</span> ; <span class="m">z</span>) ∈ <span class="m">P</span> ⟺ <span class="b"><span class="vec">AM</span></span> · <span class="r"><span class="vec">n</span></span> = 0 ⟺ <span class="m">a</span>(<span class="m">x</span> − <span class="m">x<sub>A</sub></span>) + <span class="m">b</span>(<span class="m">y</span> − <span class="m">y<sub>A</sub></span>) + <span class="m">c</span>(<span class="m">z</span> − <span class="m">z<sub>A</sub></span>) = 0 ⟺ <span class="m">ax</span> + <span class="m">by</span> + <span class="m">cz</span> + <span class="m">d</span> = 0, avec <span class="m">d</span> = −(<span class="m">ax<sub>A</sub></span> + <span class="m">by<sub>A</sub></span> + <span class="m">cz<sub>A</sub></span>).</p>
     <p><b>Lire un vecteur normal.</b> Les coefficients de <span class="m">x</span>, <span class="m">y</span> et <span class="m">z</span> dans une équation cartésienne sont les coordonnées d'un vecteur normal au plan.</p>
-    <p><b>Deux plans.</b> <span class="m">P</span><sub>1</sub> et <span class="m">P</span><sub>2</sub> sont parallèles si et seulement si leurs vecteurs normaux sont colinéaires ; sinon ils sont sécants selon une droite (en violet), dirigée par un vecteur orthogonal à <span class="r"><span class="vec">n<sub>1</sub></span></span> et à <span class="o"><span class="vec">n<sub>2</sub></span></span>. Ils sont perpendiculaires si et seulement si <span class="r"><span class="vec">n<sub>1</sub></span></span> · <span class="o"><span class="vec">n<sub>2</sub></span></span> = 0.</p>
+    <p><b>Deux plans.</b> <span class="m">P</span><sub>1</sub> et <span class="m">P</span><sub>2</sub> sont parallèles si et seulement si leurs vecteurs normaux sont colinéaires ; sinon ils sont sécants selon une droite (en orange), dirigée par un vecteur orthogonal à <span class="r"><span class="vec">n<sub>1</sub></span></span> et à <span class="b"><span class="vec">n<sub>2</sub></span></span>. Ils sont perpendiculaires si et seulement si <span class="r"><span class="vec">n<sub>1</sub></span></span> · <span class="b"><span class="vec">n<sub>2</sub></span></span> = 0.</p>
   </details>
 </div>
 
@@ -170,9 +171,8 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
   const lire = id => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
   const EX = [
     [[1, 1, 1, 0], [2, 1, -3, 3]],
-    [[0, 1, 3, -1], [2, 3, 1, 1]],
-    [[1, -2, 2, -4], [-2, 4, -4, -2]],
     [[1, 1, 0, -2], [1, -1, 3, 1]],
+    [[1, -2, 2, -4], [-2, 4, -4, -2]],
     [[1, 2, -1, 3], [-2, -4, 2, -6]],
   ];
   function chargerEx(i) { ["a", "b", "c", "d"].forEach((k, j) => { $("p1" + k).value = EX[i][0][j]; $("p2" + k).value = EX[i][1][j]; }); }
@@ -188,7 +188,7 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
     const [e1, e2] = baseDuPlan(n), h = lire("h");
     const M0 = add(A, add(mul(e1, uv[0]), mul(e2, uv[1]))), M = add(M0, mul(unit(n), h));
     repere(4);
-    plaque(n, d, A, 4.2, C["bleu-fond"], C.bleu, "P");
+    plaque(n, d, A, 3.5, C["bleu-fond"], C.bleu, "P");
     if (Math.abs(h) > 1e-9) { trait(M0, M, C.discret, 1.2, [4, 4]); point(M0, C.discret, null, [0, 0], 3); }
     else angleDroit(A, n, sub(M, A), 0.45, C.vert);
     fleche(A, M, C.bleu, 2.6);
@@ -210,24 +210,26 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
     if (norme(n1) < 1e-9 || norme(n2) < 1e-9) { $("constat").innerHTML = "Les coefficients de <i>x</i>, <i>y</i>, <i>z</i> ne peuvent pas être tous nuls."; return; }
     const u = cross(n1, n2), col = norme(u) < 1e-9 * norme(n1) * norme(n2);
     const O1 = plaque(n1, P1[3], [0, 0, 0], 3.6, C["rouge-fond"], C.rouge, "P₁");
-    const O2 = plaque(n2, P2[3], [0, 0, 0], 3.6, C["orange-fond"], C.orange, "P₂");
+    const O2 = plaque(n2, P2[3], [0, 0, 0], 3.6, C["bleu-fond"], C.bleu, "P₂");
     let s;
     const ps = dot(n1, n2), eq1 = `<i>P</i><sub>1</sub> : ${ecrireEq(...P1)}`, eq2 = `<i>P</i><sub>2</sub> : ${ecrireEq(...P2)}`;
-    const vec = (v, c, i) => `<span class="${c}"><span class="vec">n</span><sub>${i}</sub></span>(${v.map(x => fr(x)).join(" ; ")})`;
+    const vec = (v, c, i) => `<span class="${c}"><span class="vec">n</span><sub>${i}</sub></span><span class="${c} col">${v.map(x => `<span>${fr(x)}</span>`).join("")}</span>`;
     if (col) {
       const k = dot(n2, n1) / dot(n1, n1), conf = Math.abs(P2[3] - k * P1[3]) < 1e-9;
-      s = `${vec(n1, "r", 1)} et ${vec(n2, "o", 2)} sont colinéaires (<span class="o"><span class="vec">n<sub>2</sub></span></span> = ${fr(k)}<span class="r"><span class="vec">n<sub>1</sub></span></span>) : les plans sont parallèles` + (conf ? `, et même <b>confondus</b> : les deux équations sont proportionnelles.` : `, <b>strictement parallèles</b> : ils n'ont aucun point commun.`);
+      s = `${vec(n1, "r", 1)} et ${vec(n2, "b", 2)} sont colinéaires (<span class="b"><span class="vec">n<sub>2</sub></span></span> = ${fr(k)}<span class="r"><span class="vec">n<sub>1</sub></span></span>) : les plans sont parallèles` + (conf ? `, et même <b>confondus</b> : les deux équations sont proportionnelles.` : `, <b>strictement parallèles</b> : ils n'ont aucun point commun.`);
     } else {
       // un point de la droite d'intersection : le plus proche de l'origine
       const M = add(mul(cross(n2, u), -P1[3] / dot(u, u)), mul(cross(u, n1), -P2[3] / dot(u, u)));
       const ud = unit(u);
-      trait(add(M, mul(ud, -5)), add(M, mul(ud, 5)), C.violet, 3.4);
-      const fin = proj(add(M, mul(ud, 4.6))); texte("d", fin[0] + 8, fin[1], C.violet, 20);
-      s = `${vec(n1, "r", 1)} et ${vec(n2, "o", 2)} ne sont pas colinéaires : les plans sont <b>sécants</b> selon une droite <span class="v"><i>d</i></span>, dirigée par un vecteur orthogonal à <span class="r"><span class="vec">n<sub>1</sub></span></span> et à <span class="o"><span class="vec">n<sub>2</sub></span></span>.` +
-        (Math.abs(ps) < 1e-9 ? ` De plus <span class="r"><span class="vec">n<sub>1</sub></span></span> · <span class="o"><span class="vec">n<sub>2</sub></span></span> = 0 : ils sont <b>perpendiculaires</b>.` : ` <span class="r"><span class="vec">n<sub>1</sub></span></span> · <span class="o"><span class="vec">n<sub>2</sub></span></span> = ${fr(ps)} ≠ 0 : ils ne sont pas perpendiculaires.`);
+      trait(add(M, mul(ud, -5)), add(M, mul(ud, 5)), C.orange, 3.4);
+      const fin = proj(add(M, mul(ud, 4.6))); texte("d", fin[0] + 8, fin[1], C.orange, 20);
+      s = `${vec(n1, "r", 1)} et ${vec(n2, "b", 2)} ne sont pas colinéaires : les plans sont <b>sécants</b> selon une droite <span class="o"><i>d</i></span>, dirigée par un vecteur orthogonal à <span class="r"><span class="vec">n<sub>1</sub></span></span> et à <span class="b"><span class="vec">n<sub>2</sub></span></span>.` +
+        (Math.abs(ps) < 1e-9 ? ` De plus <span class="r"><span class="vec">n<sub>1</sub></span></span> · <span class="b"><span class="vec">n<sub>2</sub></span></span> = 0 : ils sont <b>perpendiculaires</b>.` : ` <span class="r"><span class="vec">n<sub>1</sub></span></span> · <span class="b"><span class="vec">n<sub>2</sub></span></span> = ${fr(ps)} ≠ 0 : ils ne sont pas perpendiculaires.`);
     }
     fleche(O1, add(O1, mul(unit(n1), 1.8)), C.rouge, 2.8);
-    fleche(O2, add(O2, mul(unit(n2), 1.8)), C.orange, 2.8);
+    fleche(O2, add(O2, mul(unit(n2), 1.8)), C.bleu, 2.8);
+    const b1 = proj(add(O1, mul(unit(n1), 1.8))), b2 = proj(add(O2, mul(unit(n2), 1.8)));
+    texteVec("n₁", b1[0] + 8, b1[1] - 4, C.rouge, 21); texteVec("n₂", b2[0] + 8, b2[1] + 4, C.bleu, 21);
     $("constat").innerHTML = `<span class="eq">${eq1}</span> &nbsp; <span class="eq">${eq2}</span><br>` + s;
   }
 
@@ -235,7 +237,7 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
     couleurs(); axesCam();
     const dpr = window.devicePixelRatio || 1, W = toile.clientWidth, H = toile.clientHeight;
     toile.width = W * dpr; toile.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    cam.cx = W / 2; cam.cy = H / 2; cam.echelle = Math.min(W, H) / 13;
+    cam.cx = W / 2; cam.cy = H / 2; cam.echelle = Math.min(W, H) / (scene === 1 ? 10 : 9.4);
     scene === 1 ? scene1() : scene2();
   }
   const CHAPEAUX = {
@@ -282,6 +284,7 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
   window.addEventListener("resize", dessiner);
   chargerEx(0);
   changer(location.hash === "#deux" ? 2 : 1);
+  window.addEventListener("hashchange", () => { if (location.hash === "#deux" || location.hash === "#normal") changer(location.hash === "#deux" ? 2 : 1); });
 })();
 </script>
 
