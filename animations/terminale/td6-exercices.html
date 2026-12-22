@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Terminale, chapitre 6, TD6 : une scène par exercice, choisie par l'ancre de l'adresse
-   (#e11 = exercice 11), pour les QR codes placés à côté des exercices.
+   (#e12 = exercice 12), pour les QR codes placés à côté des exercices.
    Couleurs du chapitre : arc convexe en vert, arc concave en rouge, point d'inflexion en violet. */
 :root {
   --papier: #f7f8fa; --carte: #ffffff; --encre: #1b1f24; --discret: #5d6672; --filet: #d9dee5; --grille: #e7eaef;
@@ -71,7 +71,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
   let curseurActif = false;
   const zoneCommandes = () => { const c = $("commandes"); if (!curseurActif) { c.textContent = ""; return c; } const t = document.createElement("div"); t._vraie = c; return t; };
   const finCommandes = t => { if (t._vraie) { const b = t.querySelector("label b"), v = t._vraie.querySelector("label b"); if (b && v) v.textContent = b.textContent; } };
-  let etat = { scene: "e11", vue: 0, x0: 0, n: 3, opt: {} };
+  let etat = { scene: "e12", vue: 0, x0: 0, n: 3, opt: {} };
 
   // un panneau = un repère : courbe d'une fonction, colorée selon la convexité, le sens de variation ou le signe
   function panneau(P, v, y0p, hp, a, b) {
@@ -139,7 +139,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
     }
     if (v.droite) {   // une droite d'équation donnée
       const D = v.droite; r1.g.appendChild(el("line", { x1: r1.X(a), y1: r1.Y(D.f(a)), x2: r1.X(b), y2: r1.Y(D.f(b)), stroke: "var(--seuil)", "stroke-width": 2.2 }));
-      texte(r1.X(D.xEtiq) + 6, r1.Y(D.f(D.xEtiq)) - 10, D.nom, { "text-anchor": "start", fill: "var(--seuil)", "font-size": 17 });
+      texte(r1.X(D.xEtiq) + 6, r1.Y(D.f(D.xEtiq)) + (D.dy ?? -10), D.nom, { "text-anchor": "start", fill: "var(--seuil)", "font-size": 17 });
     }
     // tangente mobile et repère vertical commun à tous les panneaux
     if (v.mobile !== false) {
@@ -179,67 +179,73 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
   const fp = f => d1(f);
   const SCENES = {
     e4: { titre: "Exercice 4 · Convexe ou concave ?", chapeau: "Faites glisser le point le long de chaque courbe : la courbe est-elle au-dessus ou en dessous de sa tangente ?",
-      vues: [{ nom: "Courbe 1", domaine: [-4, 4], x0: -2, panneaux: [{ f: x => 4 / (1 + E(-1.5 * x)), nom: "𝒞₁", ymin: -1, ymax: 5, couleur: "convexite" }], note: "Vert : arc convexe ; rouge : arc concave ; violet : point d'inflexion." },
-        { nom: "Courbe 2", domaine: [-4, 4], x0: -3, panneaux: [{ f: x => 2 * Math.sin(Math.PI * x / 2) + 2, nom: "𝒞₂", ymin: -1, ymax: 5, couleur: "convexite" }], note: "Vert : arc convexe ; rouge : arc concave ; violet : points d'inflexion." }] },
-    e5: { titre: "Exercice 5 · Lire la convexité sur f′", chapeau: "En bas, la courbe de f′ donnée dans l'énoncé ; en haut, une fonction f qui l'admet pour dérivée. Quand f′ croît, f est convexe.",
+      vues: [{ nom: "Courbe 1", domaine: [-4, 4], x0: -2, panneaux: [{ f: x => 4 / (1 + E(-1.5 * (x - 1))), nom: "𝒞₁", ymin: -1, ymax: 5, couleur: "convexite" }], note: "Vert : arc convexe ; rouge : arc concave ; violet : point d'inflexion." },
+        { nom: "Courbe 2", domaine: [-4, 4], x0: -3, panneaux: [{ f: x => (x ** 3 - 12 * x) / 8 + 2, nom: "𝒞₂", ymin: -1, ymax: 5, couleur: "convexite" }], note: "Vert : arc convexe ; rouge : arc concave ; violet : point d'inflexion." },
+        { nom: "Courbe 3", domaine: [-4, 4], x0: -3, panneaux: [{ f: x => 4 * E(-x * x / 8), nom: "𝒞₃", ymin: -1, ymax: 5, couleur: "convexite" }], note: "Vert : arc convexe ; rouge : arc concave ; violet : points d'inflexion." },
+        { nom: "Courbe 4", domaine: [-4, 4], x0: -3, panneaux: [{ f: x => 2 * Math.sin(Math.PI * x / 2) + 2, nom: "𝒞₄", ymin: -1, ymax: 5, couleur: "convexite" }], note: "Vert : arc convexe ; rouge : arc concave ; violet : points d'inflexion." }] },
+    e6: { titre: "Exercice 6 · Lire la convexité sur f′", chapeau: "En bas, la courbe de f′ donnée dans l'énoncé ; en haut, une fonction f qui l'admet pour dérivée. Quand f′ croît, f est convexe.",
       vues: [{ domaine: [-3, 5], x0: -2, panneaux: [
         { f: x => (x ** 4 / 4 - x ** 3 - 4.5 * x * x + 11 * x) / 8 - 1, nom: "𝒞f", ymin: -6, ymax: 3, pasy: 1, couleur: "convexite" },
         { f: x => (x ** 3 - 3 * x * x - 9 * x + 11) / 8, nom: "𝒞f′", ymin: -3, ymax: 3, couleur: "variation", inflexions: false }],
         note: "Sur 𝒞f′, en vert les parties où f′ est croissante, en rouge celles où elle est décroissante : ce sont exactement les arcs convexes et concaves de f." }] },
-    e9: { titre: "Exercice 9 · Les courbes de f, f′ et f″", chapeau: "La courbe de f de l'énoncé, puis celles de f′ et de f″ à afficher : comparez-les aux courbes a, b, c et d.",
+    e10: { titre: "Exercice 10 · Les courbes de f, f′ et f″", chapeau: "La courbe de f de l'énoncé, puis celles de f′ et de f″ à afficher : comparez-les aux courbes a, b, c et d.",
       vues: [{ domaine: [-2, 4], x0: -1, options: [{ cle: "d1", nom: "Afficher f′" }, { cle: "d2", nom: "Afficher f″" }], panneaux: [
         { f: x => 0.13 * x ** 3 - 0.39 * x * x + 1, nom: "𝒞f", ymin: -2, ymax: 3, couleur: "convexite" },
         { option: "d1", f: x => 0.39 * x * x - 0.78 * x, nom: "𝒞f′", ymin: -2, ymax: 3, couleur: "variation", inflexions: false },
         { option: "d2", f: x => 0.78 * x - 0.78, nom: "𝒞f″", ymin: -3, ymax: 3, couleur: "signe", inflexions: false }],
         note: "f est concave puis convexe : f′ est décroissante puis croissante, et f″ est négative puis positive." }] },
-    e11: { titre: "Exercice 11 · f(x) = (x − 1)e<sup>x</sup> + 2", chapeau: "La conjecture de la question 1 : la courbe change de convexité au point d'abscisse −1.",
+    e12: { titre: "Exercice 12 · f(x) = (x − 1)e<sup>x</sup> + 2", chapeau: "La conjecture de la question 1 : la courbe change de convexité au point d'abscisse −1.",
       vues: [{ domaine: [-6, 1.5], x0: -3, options: [{ cle: "d1", nom: "Afficher f′" }], panneaux: [
         { f: x => (x - 1) * E(x) + 2, nom: "𝒞f", ymin: 0, ymax: 4.5, couleur: "convexite" },
         { option: "d1", f: x => x * E(x), nom: "𝒞f′", ymin: -1, ymax: 4, couleur: "variation", inflexions: false }],
         note: "f″(x) = (x + 1)e<sup>x</sup> change de signe en −1 : 𝒞f a un point d'inflexion d'abscisse −1." }] },
-    e12: { titre: "Exercice 12 · f(x) = 5x²e<sup>x</sup>", chapeau: "Deux points d'inflexion, aux racines du trinôme x² + 4x + 2, et la tangente en 0.",
-      vues: [{ domaine: [-7, 0.6], x0: 0, panneaux: [{ f: x => 5 * x * x * E(x), nom: "𝒞f", ymin: -0.5, ymax: 3.5, pasy: 0.5, couleur: "convexite" }],
-        note: "Points d'inflexion d'abscisses −2 − √2 ≈ −3,41 et −2 + √2 ≈ −0,59. Au point d'abscisse 0, la tangente est l'axe des abscisses et la courbe est au-dessus." }] },
-    e13: { titre: "Exercice 13 · Satisfaction et envie", chapeau: "La satisfaction f atteint 100 (saturation) au 8e jour ; l'envie f′ se remet à croître après le point d'inflexion.",
-      vues: [{ domaine: [0, 30], x0: 8, var: "x", pasx: 2, options: [{ cle: "d1", nom: "Afficher l'envie f′" }], panneaux: [
-        { f: x => 12.5 * x * E(-0.125 * x + 1), nom: "𝒞f", ymin: 0, ymax: 110, pasy: 10, couleur: "convexite" },
-        { option: "d1", f: x => 12.5 * (1 - 0.125 * x) * E(-0.125 * x + 1), nom: "𝒞f′", ymin: -15, ymax: 35, pasy: 5, couleur: "variation", inflexions: false }],
-        note: "Saturation au 8e jour, rejet ensuite (f′ < 0) ; point d'inflexion au 16e jour : à partir de là, l'envie f′ croît de nouveau." }] },
-    e14: { titre: "Exercice 14 · Le frelon asiatique", chapeau: "f(t) = (2t + 3,6)e<sup>−0,53t</sup> : le nombre d'abeilles (en dizaines de milliers) ; la vitesse d'extermination est f′.",
+    e13: { titre: "Exercice 13 · f(x) = x² − 6x + 4 ln(x)", chapeau: "Un point d'inflexion d'abscisse √2 : la courbe est concave avant, convexe après.",
+      vues: [{ domaine: [0.02, 5], x0: 3, options: [{ cle: "d1", nom: "Afficher f′" }], panneaux: [
+        { f: x => x * x - 6 * x + 4 * Math.log(x), nom: "𝒞f", ymin: -10, ymax: 3, couleur: "convexite" },
+        { option: "d1", f: x => 2 * x - 6 + 4 / x, nom: "𝒞f′", ymin: -1, ymax: 5, couleur: "variation", inflexions: false }],
+        note: "f″(x) = (2x² − 4)/x² change de signe en √2 ≈ 1,41 : c'est l'abscisse du point A." }] },
+    e14: { titre: "Exercice 14 · Satisfaction et envie", chapeau: "La satisfaction f atteint 100 (saturation) au 10e jour ; l'envie f′ se remet à croître après le point d'inflexion.",
+      vues: [{ domaine: [0, 30], x0: 10, var: "x", pasx: 2, options: [{ cle: "d1", nom: "Afficher l'envie f′" }], panneaux: [
+        { f: x => 10 * x * E(-0.1 * x + 1), nom: "𝒞f", ymin: 0, ymax: 110, pasy: 10, couleur: "convexite" },
+        { option: "d1", f: x => (10 - x) * E(-0.1 * x + 1), nom: "𝒞f′", ymin: -15, ymax: 35, pasy: 5, couleur: "variation", inflexions: false }],
+        note: "Saturation au 10e jour, rejet ensuite (f′ < 0) ; point d'inflexion au 20e jour : à partir de là, l'envie f′ croît de nouveau." }] },
+    e15: { titre: "Exercice 15 · Le frelon asiatique", chapeau: "f(t) = (2t + 4)e<sup>−0,5t</sup> : le nombre d'abeilles (en dizaines de milliers) ; la vitesse d'extermination est f′.",
       vues: [{ domaine: [0, 12], x0: 1, var: "t", options: [{ cle: "d1", nom: "Afficher la vitesse f′" }], panneaux: [
-        { f: t => (2 * t + 3.6) * E(-0.53 * t), nom: "𝒞f", ymin: 0, ymax: 4.5, pasy: 0.5, couleur: "convexite" },
-        { option: "d1", f: t => (2 - 0.53 * (2 * t + 3.6)) * E(-0.53 * t), nom: "𝒞f′", ymin: -0.8, ymax: 0.4, pasy: 0.2, couleur: "variation", inflexions: false }],
-        note: "f″(t) = (0,5618t − 1,10876)e<sup>−0,53t</sup> s'annule en t ≈ 1,974 minute : la vitesse f′ est minimale (l'extermination la plus rapide), puis augmente." }] },
-    e15: { titre: "Exercice 15 · Coût total et coût marginal", chapeau: "C(x) = 10 + 0,5x² − e<sup>−x+3</sup> : le coût marginal C′ est minimal au point d'inflexion de la courbe de C.",
-      vues: [{ domaine: [0, 10], x0: 1.5, options: [{ cle: "d1", nom: "Afficher C′" }], nomf: "C", panneaux: [
-        { f: x => 10 + 0.5 * x * x - E(-x + 3), nom: "𝒞C", ymin: -12, ymax: 60, pasy: 10, couleur: "convexite" },
-        { option: "d1", f: x => x + E(-x + 3), nom: "𝒞C′", ymin: 0, ymax: 22, pasy: 2, couleur: "variation", inflexions: false }],
-        note: "C″(x) = 1 − e<sup>−x+3</sup> s'annule en x = 3 : C est concave puis convexe, et le coût marginal C′ est minimal pour 3 centaines de litres." }] },
-    e17: { titre: "Exercice 17 · √(1 + x) ≤ 1 + x/2", chapeau: "f est concave : sa courbe est en dessous de chacune de ses tangentes, en particulier de celle au point d'abscisse 0.",
+        { f: t => (2 * t + 4) * E(-0.5 * t), nom: "𝒞f", ymin: 0, ymax: 4.5, pasy: 0.5, couleur: "convexite" },
+        { option: "d1", f: t => -t * E(-0.5 * t), nom: "𝒞f′", ymin: -0.8, ymax: 0.4, pasy: 0.2, couleur: "variation", inflexions: false }],
+        note: "f″(t) = (0,5t − 1)e<sup>−0,5t</sup> s'annule en t = 2 minutes : la vitesse f′ est minimale (l'extermination la plus rapide), puis augmente." }] },
+    e16: { titre: "Exercice 16 · La vidéo virale", chapeau: "f(t) = 20 ln(0,04t² + 1) : le nombre total de vues, en milliers ; f′(t) donne le nombre de milliers de vues par jour.",
+      vues: [{ domaine: [0, 30], x0: 2, var: "t", pasx: 5, options: [{ cle: "d1", nom: "Afficher f′ (vues par jour)" }], panneaux: [
+        { f: t => 20 * Math.log(0.04 * t * t + 1), nom: "𝒞f", ymin: 0, ymax: 80, pasy: 10, couleur: "convexite" },
+        { option: "d1", f: t => 40 * t / (t * t + 25), nom: "𝒞f′", ymin: 0, ymax: 5, pasy: 1, couleur: "variation", inflexions: false }],
+        note: "Point d'inflexion au 5e jour : le nombre de vues par jour est alors maximal (4 000 vues par jour)." }] },
+    e18: { titre: "Exercice 18 · √(1 + x) ≤ 1 + x/2", chapeau: "f est concave : sa courbe est en dessous de chacune de ses tangentes, en particulier de celle au point d'abscisse 0.",
       vues: [{ domaine: [-1, 6], x0: 3, tangenteFixe: { a: 0, nom: "y = 1 + x/2", xEtiq: 4.2, dy: -14 }, panneaux: [{ f: x => Math.sqrt(1 + x), nom: "𝒞f", ymin: -0.5, ymax: 4, pasy: 0.5, couleur: "convexite" }],
         constat: (x, f) => `x = ${fr(x, 2)} : √(1 + x) ≈ ${fr(f(x), 3)} ≤ 1 + x/2 = ${fr(1 + x / 2, 3)}`, note: "La tangente en 0 (en orange) reste au-dessus de la courbe sur tout l'intervalle : c'est l'inégalité à démontrer." }] },
-    e18: { titre: "Exercice 18 · f(x) = e<sup>x</sup> / (x − 1)", chapeau: "f est concave sur ]−∞ ; 1[ : sa courbe est en dessous de sa tangente au point d'abscisse 0, d'équation y = −2x − 1.",
-      vues: [{ domaine: [-3.5, 0.95], x0: -2, tangenteFixe: { a: 0, nom: "T : y = −2x − 1", xEtiq: -1.3, dy: -10, ancre: "start" }, panneaux: [{ f: x => E(x) / (x - 1), nom: "𝒞f", ymin: -4, ymax: 4, pasy: 1, couleur: "convexite" }],
-        constat: (x, f) => `x = ${fr(x, 2)} : f(x) ≈ ${fr(f(x), 3)} ≤ −2x − 1 = ${fr(-2 * x - 1, 3)}`, note: "En multipliant par x − 1 < 0, l'inégalité change de sens : e<sup>x</sup> ≥ (−2x − 1)(x − 1)." }] },
-    e19: { titre: "Exercice 19 · f(x) = x e<sup>x² − 1</sup>", chapeau: "Le point d'inflexion à l'origine, et la position de la courbe par rapport à la droite d'équation y = x.",
+    e19: { titre: "Exercice 19 · f(x) = ln(1 + e⁻ˣ)", chapeau: "f est convexe sur ℝ : sa courbe est au-dessus de sa tangente au point d'abscisse 0, d'équation y = −x/2 + ln(2).",
+      vues: [{ domaine: [-4, 4], x0: -2, tangenteFixe: { a: 0, nom: "T₀ : y = −x/2 + ln(2)", xEtiq: -1.6, dy: 34 }, panneaux: [{ f: x => Math.log(1 + E(-x)), nom: "𝒞f", ymin: -2, ymax: 5, pasy: 1, couleur: "convexite" }],
+        constat: (x, f) => `x = ${fr(x, 2)} : f(x) ≈ ${fr(f(x), 3)} ≥ −x/2 + ln(2) ≈ ${fr(-x / 2 + Math.log(2), 3)}`, note: "La tangente en 0 (en orange) reste en dessous de la courbe : c'est l'inégalité de la question 2. c)." }] },
+    e20: { titre: "Exercice 20 · f(x) = x e<sup>x² − 1</sup>", chapeau: "Le point d'inflexion à l'origine, et la position de la courbe par rapport à la droite d'équation y = x.",
       vues: [{ domaine: [-1.6, 1.6], x0: -0.8, pasx: 0.5, droite: { f: x => x, nom: "y = x", xEtiq: -1.5 }, panneaux: [{ f: x => x * E(x * x - 1), nom: "𝒞f", ymin: -3, ymax: 3, pasy: 1, couleur: "convexite" }],
         note: "Sur [−1 ; 1], la courbe est au-dessus de la droite pour x ≤ 0 et en dessous pour x ≥ 0 : la droite d'équation y = x traverse la courbe en son point d'inflexion O." }] },
-    e20: { titre: "Exercice 20 · L'inégalité de Bernoulli", chapeau: "g(x) = (1 + x)ⁿ est convexe sur [0 ; +∞[ : sa courbe est au-dessus de sa tangente en 0, d'équation y = 1 + nx.",
+    e21: { titre: "Exercice 21 · Inégalités célèbres de la fonction sinus", chapeau: "La fonction sinus est concave sur [0 ; π/2] : sa courbe est en dessous de sa tangente en O et au-dessus du segment [OA].",
+      vues: [{ domaine: [0, Math.PI / 2], x0: 0.8, pasx: 0.5, tangenteFixe: { a: 0, nom: "y = x", xEtiq: 1, dy: -14 }, droite: { f: x => 2 * x / Math.PI, nom: "(OA) : y = 2x/π", xEtiq: 1.05, dy: 34 }, panneaux: [{ f: x => Math.sin(x), nom: "𝒞f", ymin: 0, ymax: 2, pasy: 0.5, couleur: "convexite", inflexions: false }],
+        constat: (x, f) => `x = ${fr(x, 2)} : 2x/π ≈ ${fr(2 * x / Math.PI, 3)} ≤ sin(x) ≈ ${fr(f(x), 3)} ≤ x ≈ ${fr(x, 3)}`, note: "Les deux droites encadrent la courbe sur tout l'intervalle [0 ; π/2]." }] },
+    e22: { titre: "Exercice 22 · L'inégalité de Bernoulli", chapeau: "g(x) = (1 + x)ⁿ est convexe sur [0 ; +∞[ : sa courbe est au-dessus de sa tangente en 0, d'équation y = 1 + nx.",
       vues: [{ domaine: n => [0, 3 / n], x0: 0.5, curseurN: [2, 10], nomf: "g",
         tangenteFixe: { a: 0, nom: n => `y = 1 + ${n}x`, xEtiq: b => b * 0.8, dy: 26, ancre: "start" },
         panneaux: [{ f: (x, n) => (1 + x) ** n, nom: "𝒞g", ymin: 0, ymax: 20, pasy: 2, couleur: "convexite", inflexions: false, yfen: n => ({ ymin: 0, ymax: Math.ceil((1 + 3 / n) ** n) + 1, pasy: (1 + 3 / n) ** n > 12 ? 2 : 1, pasx: 0.1 }) }],
         constat: (x, f, n) => `x = ${fr(x, 2)} : (1 + x)${sup(n)} ≈ ${fr(f(x), 3)} ≥ 1 + ${n}x = ${fr(1 + n * x, 3)}`, note: "Pour tout n, la tangente en 0 (en orange) reste sous la courbe : (1 + a)ⁿ ≥ 1 + na pour tout réel a ≥ 0." }] },
-    e22: { titre: "Exercice 22 · Dérivable, mais pas deux fois", chapeau: "f(x) = x√x a une tangente horizontale en 0 ; la courbe de f′(x) = (3/2)√x y a une tangente verticale.",
-      vues: [{ domaine: [0, 4], x0: 1, pasx: 0.5, options: [{ cle: "d1", nom: "Afficher f′" }], panneaux: [
-        { f: x => x * Math.sqrt(x), nom: "𝒞f", ymin: -0.5, ymax: 8, pasy: 1, couleur: "convexite", inflexions: false },
-        { option: "d1", f: x => 1.5 * Math.sqrt(x), nom: "𝒞f′", ymin: -0.5, ymax: 3.5, pasy: 0.5, couleur: "variation", inflexions: false }],
-        note: "Rapprochez le point de 0 : la pente de f′ devient infinie, f′ n'est pas dérivable en 0." }] },
+    e24: { titre: "Exercice 24 · Inégalité arithmético-géométrique", chapeau: "La fonction ln est concave : sur cet exemple (a = 1 et b = 6), le segment [AB] est en dessous de la courbe, donc son milieu I aussi.",
+      vues: [{ domaine: [0.1, 8], x0: 3.5, droite: { f: x => Math.log(6) * (x - 1) / 5, nom: "(AB)", xEtiq: 7.1 }, panneaux: [{ f: x => Math.log(x), nom: "𝒞", ymin: -2.5, ymax: 3, pasy: 1, couleur: "convexite", inflexions: false }],
+        constat: x => { const c = Math.log(6) * (x - 1) / 5; return x < 1 || x > 6 ? `x = ${fr(x, 2)} : ce point n'est pas entre A (abscisse 1) et B (abscisse 6).` : `x = ${fr(x, 2)} : ln(x) ≈ ${fr(Math.log(x), 3)} ≥ ${fr(c, 3)}, ordonnée du point du segment [AB] de même abscisse.`; },
+        note: "Au milieu, x = (a + b)/2 = 3,5 : ln((a + b)/2) ≥ (ln(a) + ln(b))/2." }] },
   };
   const SUP = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
   const sup = d => String(d).split("").map(c => SUP[c]).join("");
 
   function choisir(cle) {
-    etat.scene = SCENES[cle] ? cle : "e11"; etat.vue = 0; etat.opt = {}; etat.n = 3;
+    etat.scene = SCENES[cle] ? cle : "e12"; etat.vue = 0; etat.opt = {}; etat.n = 3;
     const S = SCENES[etat.scene];
     $("titre").innerHTML = S.titre; $("chapeau").innerHTML = S.chapeau; $("choix").value = etat.scene;
     const o = $("onglets"); o.textContent = "";

@@ -131,6 +131,7 @@ tbody tr.actif td { background: var(--secante-fond); }
         <div class="ligne">
           <label for="fonction">Fonction</label>
           <select id="fonction">
+            <option value="cours">Courbe du cours (interprétation graphique)</option>
             <option value="carre">f(x) = x²  (exemple du cours)</option>
             <option value="cube">f(x) = x³</option>
             <option value="inverse">f(x) = 1/x</option>
@@ -199,6 +200,15 @@ tbody tr.actif td { background: var(--secante-fond); }
   // Les fonctions proposées : expression, dérivée, fenêtre, domaine
   // ---------------------------------------------------------------
   const FONCTIONS = {
+    // la courbe des figures du cours 6 (taux de variation, taux d'accroissement, interprétation
+    // graphique) : f(x) = 0,25 e^(0,75x), A d'abscisse a = 1,6, B d'abscisse a + h = 4 au départ.
+    // Figure épurée comme dans le cours : ni grille ni graduations, aucune expression affichée.
+    cours: {
+      f: x => 0.25 * Math.exp(0.75 * x), d: a => 0.1875 * Math.exp(0.75 * a),
+      fenetre: [-0.45, 5.4, -0.9, 6.7], a: [0.3, 3, 1.6], hmax: 3.2, h0: 2.4,
+      borne: null, epure: true,
+      simplifie: null, generique: null, derivee: "<i>f</i> ′(<i>a</i>)"
+    },
     carre: {
       f: x => x * x, d: a => 2 * a,
       fenetre: [-3.5, 3.5, -1, 6.5], a: [-2, 2, 1], hmax: 2,
@@ -259,7 +269,7 @@ tbody tr.actif td { background: var(--secante-fond); }
   // ---------------------------------------------------------------
   // État
   // ---------------------------------------------------------------
-  const etat = { cle: "carre", a: 1, h: 1, zoom: 1, tangente: false, anim: null };
+  const etat = { cle: "cours", a: 1.6, h: 2.4, zoom: 1, tangente: false, anim: null };
   const $ = id => document.getElementById(id);
   const svg = $("graphe");
   const W = 640, H = 540;
@@ -346,18 +356,20 @@ tbody tr.actif td { background: var(--secante-fond); }
     const pointe = el("marker", { id: "pointe", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
     el("path", { d: "M0,1 L9,5 L0,9", fill: "none", stroke: "var(--encre)", "stroke-width": 1.5 }, pointe);
 
-    // grille
-    const pas = pasGrille(V.x1 - V.x0);
-    const g = el("g", { stroke: "var(--grille)", "stroke-width": 1 });
-    for (let x = Math.ceil(V.x0 / pas) * pas; x <= V.x1; x += pas) el("line", { x1: X(x), y1: 0, x2: X(x), y2: H }, g);
-    for (let y = Math.ceil(V.y0 / pas) * pas; y <= V.y1; y += pas) el("line", { x1: 0, y1: Y(y), x2: W, y2: Y(y) }, g);
+    // grille (absente pour la courbe du cours, comme sur la figure imprimée)
+    if (!F.epure) {
+      const pas = pasGrille(V.x1 - V.x0);
+      const g = el("g", { stroke: "var(--grille)", "stroke-width": 1 });
+      for (let x = Math.ceil(V.x0 / pas) * pas; x <= V.x1; x += pas) el("line", { x1: X(x), y1: 0, x2: X(x), y2: H }, g);
+      for (let y = Math.ceil(V.y0 / pas) * pas; y <= V.y1; y += pas) el("line", { x1: 0, y1: Y(y), x2: W, y2: Y(y) }, g);
+    }
 
     // axes (s'ils sont dans la fenêtre)
     const axeX = V.y0 < 0 && V.y1 > 0, axeY = V.x0 < 0 && V.x1 > 0;
     if (axeX) el("line", { x1: 0, y1: Y(0), x2: W - 2, y2: Y(0), stroke: "var(--axes)", "stroke-width": 1.6, "marker-end": "url(#fleche)" });
     if (axeY) el("line", { x1: X(0), y1: H, x2: X(0), y2: 2, stroke: "var(--axes)", "stroke-width": 1.6, "marker-end": "url(#fleche)" });
     if (axeX && axeY) texte("O", X(0) - 18, Y(0) + 20, { fill: "var(--encre)" });
-    if (etat.zoom === 1) {
+    if (etat.zoom === 1 && !F.epure) {
       const gt = el("g", { fill: "var(--discret)", "font-size": 14, "font-family": "IBM Plex Sans, sans-serif" });
       if (axeX) for (let x = Math.ceil(V.x0); x <= Math.floor(V.x1); x++) {
         // pas de graduation sous les étiquettes a et a + h
@@ -466,6 +478,10 @@ tbody tr.actif td { background: var(--secante-fond); }
 
   function ecrireSimplification() {
     const F = fonction(), a = etat.a;
+    if (!F.generique) {
+      $("simplification").innerHTML = `<p class="note">Ici, pas de calcul algébrique : on lit la valeur du taux pour des valeurs de <i>h</i> de plus en plus proches de 0, et l'on regarde de quel nombre elle se rapproche.</p>`;
+      return;
+    }
     let s = `<p class="note">Pour <i>h</i> ≠ 0, le calcul algébrique donne :</p>` +
       `<div>${frac("<i>f</i>(<i>a</i> + <i>h</i>) − <i>f</i>(<i>a</i>)", "<i>h</i>")} = ${F.generique}` +
       ` &nbsp;; ici <i>a</i> = ${nb(a)} : &nbsp;${F.simplifie(a)}</div>`;
@@ -566,7 +582,7 @@ tbody tr.actif td { background: var(--secante-fond); }
     const [amin, amax, a0] = F.a;
     curseurA.min = amin; curseurA.max = amax; curseurA.value = a0;
     etat.a = a0;
-    fixerH(1);
+    fixerH(F.h0 ?? 1);
   }
 
   $("fonction").addEventListener("change", e => choisirFonction(e.target.value));
@@ -606,7 +622,7 @@ tbody tr.actif td { background: var(--secante-fond); }
   svg.addEventListener("pointermove", ev => { if (saisi) fixerH(abscisseSouris(ev) - etat.a); });
   svg.addEventListener("pointerup", () => { saisi = false; });
 
-  choisirFonction("carre");
+  choisirFonction("cours");
 })();
 </script>
 

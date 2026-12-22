@@ -1,25 +1,24 @@
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-</head><body>
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inéquations f et g</title>
+<meta name="claude:search" content="Page interactive de mathématiques de seconde : résoudre graphiquement une inéquation qui compare f(x) à g(x), avec deux courbes. L'élève fait glisser x sur l'axe, suit la lecture étape par étape, puis s'entraîne en plaçant les bornes et les crochets de l'intervalle.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 :root {
-  --papier: #f7f8fa; --carte: #ffffff; --encre: #1b1f24; --discret: #5d6672; --filet: #d9dee5; --grille: #e4e8ee;
+  --papier: #f7f8fa; --carte: #ffffff; --encre: #1b1f24; --discret: #5d6672; --filet: #d9dee5; --grille: #d5dbe3;
   --courbe: #1f5fbf; --rouge: #e0161b; --rouge-fond: rgba(224, 22, 27, 0.10);
   --hausse: #1a56db; --baisse: #f07800; --hausse-fond: rgba(26, 86, 219, 0.20); --baisse-fond: rgba(240, 120, 0, 0.24);
-  --orange: #e07000; --violet: #7c3aed; --gcourbe: #f07800;
+  --gcourbe: #f07800; --sol: #00963f; --faux: #6b7480; --revoir: #b45309; --orange: #e07000; --violet: #7c3aed; --gcourbe: #f07800;
   --math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
   --ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --papier: #14171c; --carte: #1c2027; --encre: #e8ebf0; --discret: #9aa4b1; --filet: #313844; --grille: #262c35; --courbe: #6fa3f0; --rouge: #ff4d52; --rouge-fond: rgba(255, 77, 82, 0.14); --hausse: #6aa0ff; --baisse: #ffa133; --hausse-fond: rgba(106, 160, 255, 0.24); --baisse-fond: rgba(255, 161, 51, 0.26); --orange: #ffa53d; --violet: #b794f6; --gcourbe: #ffa133; color-scheme: dark; }
+  :root:not([data-theme="light"]) { --papier: #14171c; --carte: #1c2027; --encre: #e8ebf0; --discret: #9aa4b1; --filet: #313844; --grille: #343c48; --courbe: #6fa3f0; --rouge: #ff4d52; --rouge-fond: rgba(255, 77, 82, 0.14); --hausse: #6aa0ff; --baisse: #ffa133; --hausse-fond: rgba(106, 160, 255, 0.24); --baisse-fond: rgba(255, 161, 51, 0.26); --orange: #ffa53d; --violet: #b794f6; --gcourbe: #ffa133; --gcourbe: #ffa133; --sol: #2ee06f; --faux: #7d8896; --revoir: #ffb454; color-scheme: dark; }
 }
-:root[data-theme="dark"] { --papier: #14171c; --carte: #1c2027; --encre: #e8ebf0; --discret: #9aa4b1; --filet: #313844; --grille: #262c35; --courbe: #6fa3f0; --rouge: #ff4d52; --rouge-fond: rgba(255, 77, 82, 0.14); --hausse: #6aa0ff; --baisse: #ffa133; --hausse-fond: rgba(106, 160, 255, 0.24); --baisse-fond: rgba(255, 161, 51, 0.26); --orange: #ffa53d; --violet: #b794f6; --gcourbe: #ffa133; color-scheme: dark; }
+:root[data-theme="dark"] { --papier: #14171c; --carte: #1c2027; --encre: #e8ebf0; --discret: #9aa4b1; --filet: #313844; --grille: #343c48; --courbe: #6fa3f0; --rouge: #ff4d52; --rouge-fond: rgba(255, 77, 82, 0.14); --hausse: #6aa0ff; --baisse: #ffa133; --hausse-fond: rgba(106, 160, 255, 0.24); --baisse-fond: rgba(255, 161, 51, 0.26); --orange: #ffa53d; --violet: #b794f6; --gcourbe: #ffa133; --gcourbe: #ffa133; --sol: #2ee06f; --faux: #7d8896; --revoir: #ffb454; color-scheme: dark; }
 * { box-sizing: border-box; }
 body { background: var(--papier); color: var(--encre); font-family: var(--ui); font-size: 15px; line-height: 1.5; margin: 0; }
 .page { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
@@ -40,153 +39,342 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
 .constat b { font-weight: 600; }
 .fr { display: inline-flex; flex-direction: column; vertical-align: middle; font-size: .78em; line-height: 1.05; text-align: center; margin: 0 .08em; } .fr > span:first-child { border-bottom: 1.3px solid currentColor; padding: 0 .15em; }
 
-</style>
+.reglages[hidden] { display: none; }
+.cmd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.cmd label { display: inline-flex; align-items: center; gap: 8px; color: var(--discret); font-size: 14px; }
+.cmd input { width: 110px; accent-color: var(--encre); }
+.pas { font-family: var(--math); font-size: 20px; min-width: 4.2em; text-align: center; }
+button { padding: 6px 12px; font-size: 14px; }
+button[aria-pressed="true"], button.fort { background: var(--encre); color: var(--papier); border-color: var(--encre); box-shadow: none; }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible, svg:focus-visible { outline: 3px solid var(--courbe); outline-offset: 2px; }
+svg:focus { outline-offset: 0; }
+.niveau { padding-right: 120px; }
+.figure { touch-action: pan-y; }
+.bloc-k { display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+@media (max-width: 600px) { .bloc-k { flex-basis: 100%; } }
+.sol { color: var(--sol); }
+.nc { white-space: nowrap; }
+.m sub { font-size: .7em; vertical-align: baseline; position: relative; top: .3em; }
+.constat small { display: block; font-size: .78em; color: var(--discret); margin-top: 4px; }
+.constat small.bien { color: var(--courbe); font-weight: 600; } .constat small.revoir { color: var(--revoir); font-weight: 600; }
+.constat .cr { font: inherit; font-weight: 700; color: var(--sol); padding: 0 .38em; margin: 0 .12em; border: 1.5px solid var(--sol); border-radius: 8px; background: transparent; line-height: 1.35; }
+</style></head><body>
 
 <div class="page">
   <span class="niveau">Seconde · Automatismes de calcul · Inéquations</span>
-  <h1>Résoudre graphiquement <span class="m">f</span>(<span class="m">x</span>) ≤ <span class="m">g</span>(<span class="m">x</span>)</h1>
-  <p class="chapeau">Montez ou descendez la courbe orange de <span class="m">g</span> avec la glissière de droite. Les solutions sont les abscisses des points de la courbe bleue situés sous la courbe orange (ou au-dessus).</p>
+  <h1 id="titre"></h1>
+  <p class="chapeau" id="chapeau"></p>
   <div class="barre">
-    <div class="groupe" role="group" aria-label="Inégalité"><button type="button" data-sens="≤"><span class="m">f</span>(<span class="m">x</span>) ≤ <span class="m">g</span>(<span class="m">x</span>)</button><button type="button" data-sens="<"><span class="m">f</span>(<span class="m">x</span>) &lt; <span class="m">g</span>(<span class="m">x</span>)</button><button type="button" data-sens="≥"><span class="m">f</span>(<span class="m">x</span>) ≥ <span class="m">g</span>(<span class="m">x</span>)</button><button type="button" data-sens=">"><span class="m">f</span>(<span class="m">x</span>) &gt; <span class="m">g</span>(<span class="m">x</span>)</button></div>
-    <div class="groupe" role="group" aria-label="Couple de fonctions"><button type="button" data-c="0">Figure 1</button><button type="button" data-c="1">Figure 2</button><button type="button" data-c="2">Figure 3</button></div>
+    <div class="groupe" role="group" aria-label="Que faire ?" id="modes"><button type="button" data-m="explorer">Explorer</button><button type="button" data-m="lire">Lire pas à pas</button><button type="button" data-m="essai">S'entraîner</button></div>
   </div>
-  <div class="figure"><svg id="g" viewBox="0 0 960 606" role="img" aria-label="Résolution graphique de f(x) ≤ g(x)"></svg></div>
+  <div class="barre reglages" id="reglages">
+    <div class="groupe" role="group" aria-label="Inégalité" id="signes"></div>
+    <div class="groupe" role="group" aria-label="Figure" id="figures"></div>
+  </div>
+  <div class="figure"><svg id="g" tabindex="0" role="img" aria-label="Résolution graphique d'une inéquation"></svg></div>
+  <div class="cmd" id="cmd"></div>
   <p class="constat" id="constat" aria-live="polite"></p>
-  <p class="chapeau centre" id="note" style="font-size:13px;min-height:1.4em"></p>
 </div>
 
 <script>
+/* Les pages inequations.html et inequations-fg.html ont le même code : seule la constante MODE diffère.
+   MODE "k" : f(x) comparé à un réel k ; MODE "g" : f(x) comparé à g(x).
+   Toute retouche se reporte dans l'autre page. */
+const MODE = "g";
 (() => {
-  const NS = "http://www.w3.org/2000/svg", $ = id => document.getElementById(id);
-  const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
-  const fr = (x, d = 2) => { const r = Math.round(x * 10 ** d) / 10 ** d; return (Object.is(r, -0) ? 0 : r).toString().replace(".", ",").replace("-", "−"); };
-  const entier = x => Math.abs(x - Math.round(x)) < 1e-9;
-  const posSvg = ev => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
-  const pos = (svg, ev) => { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
-  function glisser(svg, cible, maj) {
-    cible.addEventListener("pointerdown", e => {
-      e.preventDefault(); const y0 = pos(svg, e).y, d0 = dec;
-      const bouge = ev => maj(pos(svg, ev).y - y0, d0);
-      const fin = () => { window.removeEventListener("pointermove", bouge); window.removeEventListener("pointerup", fin); };
-      window.addEventListener("pointermove", bouge); window.addEventListener("pointerup", fin);
-    });
-  }
-  // courbe lisse passant par des points, sans dépassement (Fritsch-Carlson)
-  function lisse(P) {
-    const n = P.length, h = [], s = [], m = [];
-    for (let i = 0; i < n - 1; i++) { h[i] = P[i + 1][0] - P[i][0]; s[i] = (P[i + 1][1] - P[i][1]) / h[i]; }
-    m[0] = s[0]; m[n - 1] = s[n - 2];
-    for (let i = 1; i < n - 1; i++) m[i] = s[i - 1] * s[i] <= 0 ? 0 : 3 * (h[i - 1] + h[i]) / ((2 * h[i] + h[i - 1]) / s[i - 1] + (h[i] + 2 * h[i - 1]) / s[i]);
-    return x => { let i = 0; while (i < n - 2 && x > P[i + 1][0]) i++;
-      const t = (x - P[i][0]) / h[i], t2 = t * t, t3 = t2 * t;
-      return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h[i] * m[i] + (-2 * t3 + 3 * t2) * P[i + 1][1] + (t3 - t2) * h[i] * m[i + 1]; };
-  }
-  function repere(g, X, Y, cadre) {
-    const [G, D, Hh, B] = cadre;
-    const sx = x => G + (x - X[0]) / (X[1] - X[0]) * (D - G), sy = y => B - (y - Y[0]) / (Y[1] - Y[0]) * (B - Hh);
-    for (let x = Math.ceil(X[0]); x <= X[1]; x++) g.appendChild(el("line", { x1: sx(x), x2: sx(x), y1: Hh, y2: B, stroke: "var(--grille)" }));
-    for (let y = Math.ceil(Y[0]); y <= Y[1]; y++) g.appendChild(el("line", { x1: G, x2: D, y1: sy(y), y2: sy(y), stroke: "var(--grille)" }));
-    g.appendChild(el("line", { x1: G, x2: D, y1: sy(0), y2: sy(0), stroke: "var(--encre)", "stroke-width": 1.6 }));
-    g.appendChild(el("line", { x1: sx(0), x2: sx(0), y1: Hh, y2: B, stroke: "var(--encre)", "stroke-width": 1.6 }));
-    const t = { x: {}, y: {} };
-    for (let x = Math.ceil(X[0]); x <= X[1]; x++) { const e = el("text", { x: x ? sx(x) : sx(0) - 9, y: sy(0) + 20, "text-anchor": "middle", "font-size": 14, fill: "var(--discret)", "font-family": "var(--ui)" }, String(x).replace("-", "−")); g.appendChild(e); t.x[x] = e; }
-    for (let y = Math.ceil(Y[0]); y <= Y[1]; y++) if (y) { const e = el("text", { x: sx(0) - 8, y: sy(y) + 5, "text-anchor": "end", "font-size": 14, fill: "var(--discret)", "font-family": "var(--ui)" }, String(y).replace("-", "−")); g.appendChild(e); t.y[y] = e; }
-    return { sx, sy, t, ky: (B - Hh) / (Y[1] - Y[0]) };
-  }
+  const NS = "http://www.w3.org/2000/svg", $ = id => document.getElementById(id), svg = $("g");
+  const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+  const nb = (x, d = 1) => { const r = Math.round(x * 10 ** d) / 10 ** d; return (r < 0 ? "−" : "") + String(Math.abs(r)).replace(".", ","); };
+  const entier = x => Math.abs(x - Math.round(x)) < 1e-6;
+  const I = s => `<span class="m">${s}</span>`, F = s => `${I("f")}(${s})`, G = s => `${I("g")}(${s})`;
+  const CF = `<span class="m">𝒞<sub>f</sub></span>`, CG = `<span class="m">𝒞<sub>g</sub></span>`;
 
-  // trois couples (f, g) définis sur un même intervalle [a ; b] ; on décale g verticalement
-  const C = [
-    { F: [[-1,0],[0,-1],[1,-1],[2,0],[3,2],[4,5]], G: [[-1,-2],[4,3]], X: [-2, 5], Y: [-3, 6] },
-    { F: [[-3,-1.5],[-2,0],[-1,2],[0,1],[1,0],[2,2],[3,4],[4,3],[5,2]], G: [[-3,-0.5],[5,3.5]], X: [-4, 6], Y: [-3, 5] },
-    { F: [[-2,3],[-1,1],[0,0],[1,-0.5],[2,0],[3,1],[4,3]], G: [[-2,-1],[-1,1],[0,2],[1,2.5],[2,2],[3,1],[4,-1]], X: [-3, 5], Y: [-3, 5] }
-  ];
-  C.forEach(c => { c.f = lisse(c.F); c.g0 = lisse(c.G); c.a = c.F[0][0]; c.b = c.F.at(-1)[0]; });
-  let k = 0, sens = "≤", dec = 0;
-  const svg = $("g");
-  document.querySelectorAll("[data-sens]").forEach(b => b.addEventListener("click", () => { sens = b.dataset.sens; dessine(); }));
-  document.querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => { k = +b.dataset.c; dec = 0; dessine(); }));
-  const strict = () => sens === "<" || sens === ">";
-  const h = (c, x) => c.f(x) - (c.g0(x) + dec);
-  const ok = (c, x) => { const v = h(c, x); return (sens === "≤" || sens === "<") ? v <= 1e-9 : v >= -1e-9; };
-  const rond = u => Math.abs(u - Math.round(u)) < 0.02 ? Math.round(u) : u;
-  function racines(c) {
-    const N = 3000, R = []; let xp = c.a, vp = h(c, c.a);
-    if (Math.abs(vp) < 1e-9) R.push(c.a);
-    for (let i = 1; i <= N; i++) {
-      const x = c.a + (c.b - c.a) * i / N, v = h(c, x);
-      if (Math.abs(v) < 1e-9) R.push(x);
-      else if (vp * v < 0 && Math.abs(vp) > 1e-9) { let lo = xp, hi = x; for (let j = 0; j < 50; j++) { const m = (lo + hi) / 2; h(c, m) * h(c, lo) > 0 ? lo = m : hi = m; } R.push((lo + hi) / 2); }
-      xp = x; vp = v;
-    }
-    return R.map(rond).filter((r, i, t) => i === 0 || Math.abs(r - t[i - 1]) > 1e-6);
+  // Courbe par des points entiers : tangente horizontale aux extremums, courbure continue entre deux extremums.
+  function lisse(P) {
+    const n = P.length, h = [], s = [], m = Array(n).fill(null);
+    for (let i = 0; i < n - 1; i++) { h[i] = P[i + 1][0] - P[i][0]; s[i] = (P[i + 1][1] - P[i][1]) / h[i]; }
+    for (let i = 1; i < n - 1; i++) if (s[i - 1] * s[i] <= 0) m[i] = 0;
+    // système tridiagonal (balayages de Gauss-Seidel), bouts libres
+    const M = m.map((v, i) => v ?? (s[Math.min(i, n - 2)]));
+    for (let r = 0; r < 200; r++) for (let i = 0; i < n; i++) if (m[i] === null)
+      M[i] = i === 0 ? (3 * s[0] - M[1]) / 2 : i === n - 1 ? (3 * s[n - 2] - M[n - 2]) / 2
+        : (3 * (s[i - 1] / h[i - 1] + s[i] / h[i]) - M[i - 1] / h[i - 1] - M[i + 1] / h[i]) / (2 * (1 / h[i - 1] + 1 / h[i]));
+    return x => { let i = 0; while (i < n - 2 && x > P[i + 1][0]) i++;
+      const t = (x - P[i][0]) / h[i], u = t * t, v = u * t;
+      return (2 * v - 3 * u + 1) * P[i][1] + (v - 2 * u + t) * h[i] * M[i] + (3 * u - 2 * v) * P[i + 1][1] + (v - u) * h[i] * M[i + 1]; };
   }
-  function intervalles(c, R) {
-    const N = 3000, res = []; let deb = null, vp = ok(c, c.a);
-    if (vp) deb = c.a;
-    for (let i = 1; i <= N; i++) {
-      const x = c.a + (c.b - c.a) * i / N, v = ok(c, x);
-      if (v && !vp) deb = R.find(r => r <= x + 1e-9 && r >= x - (c.b - c.a) / N - 1e-9) ?? x;
-      if (!v && vp) { res.push([deb, R.find(r => r <= x + 1e-9 && r >= x - (c.b - c.a) / N - 1e-9) ?? x]); deb = null; }
-      vp = v;
+  const suite = (a, L) => L.map((y, i) => [a + i, y]);
+  // ouvert : borne de gauche exclue de l'ensemble de définition
+  const FIG = MODE === "k" ? [
+    { f: suite(-5, [-3, 0, 3, 4, 3, 0, -3, -4, -3, 0, 3]), X: [-6, 7], Y: [-5, 5], k: 3 },
+    { f: suite(-1, [-3, 0, 1, 0, -3]), X: [-3, 4], Y: [-4, 2], k: 0 },
+    { f: suite(-4, [3, 0, -1, 0, 3, 4, 3, 0]), X: [-6, 4], Y: [-2, 5], k: 0, ouvert: true }
+  ] : [
+    { f: [[-2, 4], [-1, 1], [0, -1], [1, -2], [2, -1], [3, 2], [4, 4]], g: [[-2, -3], [4, 3]], X: [-3, 6], Y: [-4, 5] },
+    { f: [[-3, 0], [-1, 1], [0, 2], [1, 0], [2, -2], [3, -1], [5, 2]], g: [[-3, 2], [5, -2]], X: [-5, 6], Y: [-3, 3] },
+    { f: [[-3, 3], [-2, 1], [0, -1], [2, 1], [4, 4]], g: [[-3, -1], [-2, 1], [0, 3], [2, 1], [4, -2]], X: [-5, 5], Y: [-3, 5], ouvert: true }
+  ];
+  FIG.forEach(c => { c.F = lisse(c.f); c.G = c.g && lisse(c.g); c.a = c.f[0][0]; c.b = c.f.at(-1)[0];
+    if (MODE === "k") { c.K = []; for (let k = c.Y[0]; k <= c.Y[1]; k++) if (racines(c, k).every(entier)) c.K.push(k); } });
+
+  const SY = ["≤", "<", "≥", ">"], H = { "≤": "≤", "<": "&lt;", "≥": "≥", ">": "&gt;" };
+  const MOTS = { "≤": "sur ou sous", "<": "strictement sous", "≥": "sur ou au-dessus de", ">": "strictement au-dessus de" };
+  const vrai = (d, s) => s === "≤" ? d <= 1e-7 : s === "<" ? d < -1e-7 : s === "≥" ? d >= -1e-7 : d > 1e-7;
+  const E = { mode: "explorer", s: "≤", i: 0, k: FIG[0].k, x: FIG[0].a + 1, vu: [], etape: 0, vit: 1, run: 0, rep: [], msg: "", juste: false };
+  const c = () => FIG[E.i];
+  const ref = x => MODE === "k" ? E.k : c().G(x);
+  const ecart = x => c().F(x) - ref(x);
+
+  function racines(c, k) {
+    const d = x => c.F(x) - (k === undefined ? c.G(x) : k), R = [], N = 2000, put = r => { r = entier(r) || Math.abs(r - Math.round(r)) < 1e-5 ? Math.round(r) : r; if (!R.some(q => Math.abs(q - r) < 1e-4)) R.push(r); };
+    for (let x = Math.ceil(c.a); x <= c.b; x++) if (Math.abs(d(x)) < 1e-7) put(x);
+    let p = c.a;
+    for (let i = 1; i <= N; i++) { const x = c.a + (c.b - c.a) * i / N;
+      if (Math.abs(d(x)) < 1e-7) put(x);
+      if (d(p) * d(x) < 0 && Math.abs(d(p)) > 1e-7 && Math.abs(d(x)) > 1e-7) { let lo = p, hi = x; for (let j = 0; j < 60; j++) { const m = (lo + hi) / 2; d(m) * d(lo) > 0 ? lo = m : hi = m; } put((lo + hi) / 2); }
+      p = x; }
+    return R.sort((a, b) => a - b);
+  }
+  const memoI = {}, inter = () => memoI[E.i + "|" + (MODE === "k" ? E.k : "")] ??= MODE === "k" ? racines(c(), E.k) : racines(c());
+  /* ensemble des solutions : liste de { u, v, fu, fv } (fu, fv : borne comprise) ; u = v pour une solution isolée */
+  function solutions() {
+    const C = c(), R = inter(), pts = [...new Set([C.a, ...R, C.b])].sort((a, b) => a - b), S = []; let cur = null;
+    const pris = p => !(C.ouvert && p === C.a) && vrai(R.includes(p) ? 0 : ecart(p), E.s);
+    pts.forEach((p, i) => {
+      if (pris(p)) cur ? (cur.v = p, cur.fv = true) : cur = { u: p, v: p, fu: true, fv: true };
+      else if (cur) { cur.v = p; cur.fv = false; S.push(cur); cur = null; }
+      if (i < pts.length - 1) { const q = pts[i + 1];
+        if (vrai(ecart((p + q) / 2), E.s)) cur ? (cur.v = q, cur.fv = false) : cur = { u: p, v: q, fu: false, fv: false };
+        else if (cur) { S.push(cur); cur = null; } }
+    });
+    if (cur) S.push(cur);
+    return S;
+  }
+  const crochet = (z, g) => g ? (z.fu ? "[" : "]") : (z.fv ? "]" : "[");
+  const ecrit = S => { if (!S.length) return "∅"; const out = []; let iso = [];
+    const vide = () => { if (iso.length) out.push(`{${iso.join(" ; ")}}`); iso = []; };
+    S.forEach(z => { if (z.u === z.v) iso.push(nbB(z.u)); else { vide(); out.push(`<span class="nc">${crochet(z, 1)}${nbB(z.u)} ; ${nbB(z.v)}${crochet(z, 0)}</span>`); } }); vide(); return out.join(" ∪ "); };
+  // une borne non entière est lue sur le graphique : arrondie à 0,1 (à 0,01 si l'arrondi la confondait avec une autre valeur utile)
+  const exact = v => Math.abs(v * 10 - Math.round(v * 10)) < 1e-4;
+  const nbB = v => { if (exact(v)) return nb(v); const C = c(), a = nb(v); return !a.includes(",") || [C.a, ...inter(), C.b].some(q => Math.abs(q - v) > 1e-4 && nb(q) === a) ? nb(v, 2) : a; };
+  const membre = () => MODE === "k" ? nb(E.k) : G(I("x"));
+  const ineq = () => `${F(I("x"))} ${H[E.s]} ${membre()}`;
+  const objet = () => MODE === "k" ? `la droite d'équation ${I("y")} = ${nb(E.k)}` : `la courbe ${CG}`;
+  const deObjet = () => MOTS[E.s].endsWith(" de") ? MOTS[E.s] + " " + objet() : MOTS[E.s] + " " + objet();
+
+  /* ---------- dessin ---------- */
+  let Z = {}, prises = [];
+  function cadre() {
+    const etroit = svg.clientWidth > 0 && svg.clientWidth < 560, C = c();
+    const W = etroit ? 520 : 900, Hh = etroit ? 420 : 480, t = etroit ? 19 : 16, m = { g: 14, d: MODE === "k" ? (etroit ? 74 : 84) : 14, h: 14, b: 14 };
+    svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+    const sx = x => m.g + (x - C.X[0]) / (C.X[1] - C.X[0]) * (W - m.g - m.d), sy = y => Hh - m.b - (y - C.Y[0]) / (C.Y[1] - C.Y[0]) * (Hh - m.h - m.b);
+    Z = { W, H: Hh, t, sx, sy, etroit, G: m.g, D: W - m.d, h: m.h, b: Hh - m.b,
+      ix: p => C.X[0] + (p - m.g) / (W - m.g - m.d) * (C.X[1] - C.X[0]), iy: p => C.Y[0] + (Hh - m.b - p) / (Hh - m.h - m.b) * (C.Y[1] - C.Y[0]) };
+  }
+  const texte = (x, y, s, col, o = {}) => el("text", { x, y, "text-anchor": o.a || "middle", "font-size": o.t || Z.t, "font-family": o.math ? "var(--math)" : "var(--ui)", "font-weight": o.w || 400, fill: col, stroke: "var(--carte)", "stroke-width": 5, "stroke-linejoin": "round", "paint-order": "stroke" }, s);
+  const chemin = (fn, u, v) => { let d = ""; const n = 160; for (let i = 0; i <= n; i++) { const x = u + (v - u) * i / n; d += (i ? "L" : "M") + Z.sx(x).toFixed(1) + "," + Z.sy(fn(x)).toFixed(1); } return d; };
+  function bout(fn, x, dir, col) {             // extrémité : point plein, ou petit crochet arrondi si la borne est exclue
+    const X = Z.sx(x), Y = Z.sy(fn(x));
+    if (!(c().ouvert && dir < 0)) return el("circle", { cx: X, cy: Y, r: 5.5, fill: col });
+    const e = .02, a = Math.atan2(Z.sy(fn(x + e)) - Y, Z.sx(x + e) - X), r = 8, p = (u, v) => `${(X + u * Math.cos(a) - v * Math.sin(a)).toFixed(1)},${(Y + u * Math.sin(a) + v * Math.cos(a)).toFixed(1)}`;
+    el("path", { d: `M${p(-r, -r)} Q${p(0, -r)} ${p(0, 0)} Q${p(0, r)} ${p(-r, r)}`, fill: "none", stroke: col, "stroke-width": 3 });
+  }
+  const memoN = {};
+  function nomCourbe(l, fn, autre, col) {      // du côté libre, sans toucher l'autre courbe ni les axes
+    const C = c(), cle = [l, E.i, MODE === "k" ? E.k : "", Z.W].join("|"); let best = memoN[cle];
+    if (!best) {
+    for (let x = C.a + .3; x <= C.b - .3; x += .1) for (const dx of [-30, 0, 30]) for (const dy of [-26, 26]) {
+      const X = Z.sx(x) + dx, Y = Z.sy(fn(x)) + dy;
+      if (X < Z.G + 24 || X > Z.D - 24 || Y < Z.h + 18 || Y > Z.b - 18) continue;
+      let d = Math.min(Math.abs(X - Z.sx(0)) - 34, Math.abs(Y - Z.sy(0)) - 26);
+      for (let z = C.a; z <= C.b; z += .05) for (const q of [fn, autre]) if (q) d = Math.min(d, Math.hypot(Z.sx(z) - X, Z.sy(q(z)) - Y) - 17);
+      for (const r of [C.a, C.b, ...inter()]) { const p = Z.sy(fn(r)), q = Z.sy(0); if (Y > Math.min(p, q) - 20 && Y < Math.max(p, q) + 20) d = Math.min(d, Math.abs(X - Z.sx(r)) - 26); }
+      if (MODE === "k") d = Math.min(d, Math.abs(Y - Z.sy(E.k)) - 24); d = Math.min(d, 14) - Math.min(Math.abs(x - C.a), Math.abs(x - C.b)) * .6;
+      if (!best || d > best.d) best = { d, X, Y };
     }
-    if (vp) res.push([deb, c.b]);
-    return res.map(([u, v]) => [rond(u), rond(v)]).filter(([u, v]) => v - u > 1e-6 || !strict());
+    memoN[cle] = best; }
+    const e = texte(best.X, best.Y + 8, null, col, { math: 1, t: Z.t * 1.45 });
+    const t1 = document.createElementNS(NS, "tspan"); t1.textContent = "𝒞"; const t2 = document.createElementNS(NS, "tspan"); t2.textContent = l;
+    t2.setAttribute("dy", Z.t * .35); t2.setAttribute("font-size", Z.t); t2.setAttribute("font-style", "italic"); e.append(t1, t2);
+  }
+  function barreSol(S, attente) {
+    const y0 = Z.sy(0);
+    S.forEach(z => { if (z.u === z.v) return el("circle", { cx: Z.sx(z.u), cy: y0, r: 8, fill: "var(--sol)" });
+      el("line", { x1: Z.sx(z.u), x2: Z.sx(z.v), y1: y0, y2: y0, stroke: "var(--sol)", "stroke-width": 13, opacity: attente ? .75 : 1 }); });
+  }
+  function crochets(S) {
+    const y0 = Z.sy(0), h = 17, l = 9;
+    S.forEach(z => { if (z.u === z.v) return; [[z.u, z.fu ? 1 : -1], [z.v, z.fv ? -1 : 1]].forEach(([x, s]) => el("path", { d: `M${Z.sx(x) + l * s},${y0 - h} H${Z.sx(x)} V${y0 + h} H${Z.sx(x) + l * s}`, fill: "none", stroke: "var(--sol)", "stroke-width": 4 })); });
   }
   function dessine() {
-    const c = C[k];
-    document.querySelectorAll("[data-sens]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sens === sens));
-    document.querySelectorAll("[data-c]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.c === k));
-    svg.textContent = "";
-    const Rp = repere(svg, c.X, c.Y, [36, 884, 16, 590]), { sx, sy } = Rp;
-    const R = racines(c), S = intervalles(c, R);
-    const ferme = x => !strict() || ((x === c.a || x === c.b) && !R.includes(x));
-    S.forEach(([u, v]) => svg.appendChild(el("rect", { x: sx(u), y: 16, width: Math.max(2, sx(v) - sx(u)), height: 574, fill: "var(--rouge-fond)", opacity: .7 })));
-    const trace = (fn, u, v, n) => { let d = ""; for (let i = 0; i <= n; i++) { const x = u + (v - u) * i / n; d += (i ? "L" : "M") + sx(x).toFixed(1) + "," + sy(fn(x)).toFixed(1); } return d; };
-    const g = x => c.g0(x) + dec;
-    svg.appendChild(el("path", { d: trace(g, c.a, c.b, 400), fill: "none", stroke: "var(--gcourbe)", "stroke-width": 4, "stroke-dasharray": "16 7" }));
-    [c.a, c.b].forEach(x => svg.appendChild(el("circle", { cx: sx(x), cy: sy(g(x)), r: 5, fill: "var(--gcourbe)" })));
-    svg.appendChild(el("path", { d: trace(c.f, c.a, c.b, 500), fill: "none", stroke: "var(--courbe)", "stroke-width": 3.5, opacity: .45 }));
-    S.forEach(([u, v]) => { if (v > u) svg.appendChild(el("path", { d: trace(c.f, u, v, 200), fill: "none", stroke: "var(--courbe)", "stroke-width": 5.5, "stroke-linecap": "round" })); });
-    [c.a, c.b].forEach(x => svg.appendChild(el("circle", { cx: sx(x), cy: sy(c.f(x)), r: 5, fill: "var(--courbe)" })));
-    const y0 = sy(0);
-    // points d'intersection et lecture de leur abscisse
-    R.forEach(r => { svg.appendChild(el("line", { x1: sx(r), x2: sx(r), y1: sy(c.f(r)), y2: y0, stroke: "var(--rouge)", "stroke-width": 2.5, "stroke-dasharray": "7 5" }));
-      svg.appendChild(el("circle", { cx: sx(r), cy: sy(c.f(r)), r: 6.5, fill: "var(--violet)", stroke: "var(--carte)", "stroke-width": 2 })); });
-    // noms des courbes, placés du côté où l'autre courbe ne passe pas
-    const nom = (txt, x, fn, autre, col) => { const dessus = fn(x) >= autre(x); const e = el("text", { x: sx(x), y: sy(fn(x)) + (dessus ? -16 : 30), "text-anchor": "middle", "font-family": "var(--math)", "font-size": 22, "font-style": "italic", fill: col, stroke: "var(--carte)", "stroke-width": 6, "paint-order": "stroke" }, txt); svg.appendChild(e); };
-    nom("𝒞f", c.a + 0.45, c.f, g, "var(--courbe)"); nom("𝒞g", c.b - 0.45, g, c.f, "var(--gcourbe)");
-    // solutions sur l'axe : noir épais, crochets dessinés
-    S.forEach(([u, v]) => {
-      if (u === v) { svg.appendChild(el("circle", { cx: sx(u), cy: y0, r: 7, fill: "var(--encre)" })); return; }
-      svg.appendChild(el("line", { x1: sx(u), x2: sx(v), y1: y0, y2: y0, stroke: "var(--encre)", "stroke-width": 8 }));
-      [[u, 1], [v, -1]].forEach(([x, s]) => { const p = sx(x), o = ferme(x) ? s : -s;
-        svg.appendChild(el("path", { d: `M${p + 7 * o},${y0 - 13} H${p} V${y0 + 13} H${p + 7 * o}`, fill: "none", stroke: "var(--encre)", "stroke-width": 3.5 })); });
-    });
-    Object.values(Rp.t.x).forEach(t => { t.setAttribute("y", y0 + 32); t.setAttribute("stroke", "var(--carte)"); t.setAttribute("stroke-width", 4); t.setAttribute("paint-order", "stroke"); svg.appendChild(t); });
-    Object.values(Rp.t.y).forEach(t => { t.setAttribute("stroke", "var(--carte)"); t.setAttribute("stroke-width", 4); t.setAttribute("paint-order", "stroke"); svg.appendChild(t); });
-    // glissière verticale, sur le côté du graphique
-    const xt = 926, haut = 40, bas = 566, pos = v => bas - (v + 3) / 6 * (bas - haut), val = p => Math.max(-3, Math.min(3, Math.round(((bas - p) / (bas - haut) * 6 - 3) * 2) / 2));
-    svg.appendChild(el("line", { x1: xt, x2: xt, y1: haut, y2: bas, stroke: "var(--filet)", "stroke-width": 6, "stroke-linecap": "round" }));
-    svg.appendChild(el("line", { x1: xt - 9, x2: xt + 9, y1: pos(0), y2: pos(0), stroke: "var(--discret)", "stroke-width": 2 }));
-    svg.appendChild(el("circle", { cx: xt, cy: pos(dec), r: 15, fill: "var(--gcourbe)", stroke: "var(--carte)", "stroke-width": 3 }));
-    svg.appendChild(el("path", { d: `M${xt},${pos(dec) - 9} l-5,6 h10 z M${xt},${pos(dec) + 9} l-5,-6 h10 z`, fill: "var(--carte)" }));
-    svg.appendChild(el("text", { x: xt, y: 24, "text-anchor": "middle", "font-family": "var(--math)", "font-size": 20, "font-style": "italic", fill: "var(--gcourbe)" }, "g"));
-    const zone = el("rect", { x: 896, y: 10, width: 60, height: 590, fill: "transparent", style: "cursor:ns-resize" });
-    svg.appendChild(zone);
-    zone.addEventListener("pointerdown", e => { e.preventDefault();
-      const maj = ev => { const v = val(posSvg(ev).y); if (v !== dec) { dec = v; dessine(); } };
-      maj(e); const fin = () => { window.removeEventListener("pointermove", maj); window.removeEventListener("pointerup", fin); };
-      window.addEventListener("pointermove", maj); window.addEventListener("pointerup", fin); });
-    // constat
-    const nb = x => fr(x, 1), arrondi = S.some(([u, v]) => !entier(u) || !entier(v));
-    const br = (x, g) => g ? (ferme(x) ? "[" : "]") : (ferme(x) ? "]" : "[");
-    const txt = S.map(([u, v]) => u === v ? `{${nb(u)}}` : `${br(u, true)}${nb(u)} ; ${nb(v)}${br(v, false)}`).join(" ∪ ");
-    const sym = { "≤": "≤", "<": "&lt;", "≥": "≥", ">": "&gt;" }[sens];
-    $("constat").innerHTML = `<span class="m">f</span>(<span class="m">x</span>) ${sym} <span class="m">g</span>(<span class="m">x</span>) &nbsp;⟺&nbsp; ` + (S.length ? `<span class="m">x</span> ∈ <b>${txt}</b>` : `<b>aucune solution</b>`);
-    $("note").textContent = arrondi ? "Les bornes non entières sont des valeurs arrondies au dixième, lues sur le graphique." : "";
+    cadre(); svg.textContent = ""; prises = [];
+    const C = c(), { sx, sy, t } = Z, y0 = sy(0), R = inter(), S = solutions(), lire = E.mode === "lire" ? E.etape : -1, bilan = lire >= 3 || (E.mode === "essai" && E.juste);
+    for (let x = C.X[0]; x <= C.X[1]; x++) el("line", { x1: sx(x), x2: sx(x), y1: Z.h, y2: Z.b, stroke: "var(--grille)", "stroke-width": 1.4 });
+    for (let y = C.Y[0]; y <= C.Y[1]; y++) el("line", { x1: Z.G, x2: Z.D, y1: sy(y), y2: sy(y), stroke: "var(--grille)", "stroke-width": 1.4 });
+    el("line", { x1: Z.G, x2: Z.D, y1: y0, y2: y0, stroke: "var(--encre)", "stroke-width": 1.8 });
+    el("line", { x1: sx(0), x2: sx(0), y1: Z.h, y2: Z.b, stroke: "var(--encre)", "stroke-width": 1.8 });
+    // solutions sur l'axe, sous les droites et les courbes
+    if (bilan) barreSol(S);
+    if (E.mode === "essai" && !E.juste) barreSol(E.rep, true);
+    if (E.mode === "explorer") E.vu.forEach(([u, v, ok]) => el("line", { x1: sx(u), x2: sx(v), y1: y0, y2: y0, stroke: ok ? "var(--sol)" : "var(--faux)", "stroke-width": ok ? 13 : 6 }));
+    // droite y = k ou courbe de g
+    if (MODE === "k") {
+      el("line", { x1: Z.G, x2: Z.D, y1: sy(E.k), y2: sy(E.k), stroke: "var(--rouge)", "stroke-width": 3, "stroke-dasharray": "10 6" });
+      texte(Z.D + 8, sy(E.k) + t * .35 + (E.mode === "essai" ? 0 : -t * 1.05), null, "var(--rouge)", { a: "start", math: 1, t: t * 1.15, w: 600 }).innerHTML = `<tspan font-style="italic">y</tspan> = ${nb(E.k)}`;
+      if (E.mode !== "essai") { el("path", { d: `M${Z.D + 8},${sy(E.k) + 9} h26 M${Z.D + 21},${sy(E.k) + 1} l-6,8 h12 z M${Z.D + 21},${sy(E.k) + 19} l-6,-8 h12 z`, fill: "var(--rouge)" });
+        prises.push({ x: Z.D + 30, y: sy(E.k), r: 36, f: p => { fixe(Z.iy(p.y));  }, cur: "ns-resize" }); }
+    } else {
+      el("path", { d: chemin(C.G, C.a, C.b), fill: "none", stroke: "var(--gcourbe)", "stroke-width": 4, "stroke-dasharray": "16 7" });
+      bout(C.G, C.a, -1, "var(--gcourbe)"); bout(C.G, C.b, 1, "var(--gcourbe)");
+    }
+    const pale = lire >= 2 || bilan;
+    el("path", { d: chemin(C.F, C.a, C.b), fill: "none", stroke: "var(--courbe)", "stroke-width": pale ? 3 : 4, opacity: pale ? .4 : 1 });
+    if (pale) S.forEach(z => z.v > z.u ? el("path", { d: chemin(C.F, z.u, z.v), fill: "none", stroke: "var(--courbe)", "stroke-width": 7 }) : 0);
+    bout(C.F, C.a, -1, "var(--courbe)"); bout(C.F, C.b, 1, "var(--courbe)");
+    nomCourbe("f", C.F, C.G, "var(--courbe)"); if (C.G) nomCourbe("g", C.G, C.F, "var(--gcourbe)");
+    // lecture : pointillés vers l'axe
+    const bornes = lire >= 3 || (E.mode === "essai" && E.juste) ? [...new Set([...R, ...S.flatMap(z => [z.u, z.v])])] : lire >= 1 ? R : [];
+    bornes.forEach(r => { el("line", { x1: sx(r), x2: sx(r), y1: sy(C.F(r)), y2: y0, stroke: "var(--rouge)", "stroke-width": 2.6, "stroke-dasharray": "6 5" }); });
+    if (lire >= 1 || (E.mode === "essai" && E.juste)) R.forEach(r => el("circle", { cx: sx(r), cy: sy(C.F(r)), r: 6.5, fill: "var(--rouge)", stroke: "var(--carte)", "stroke-width": 2 }));
+    // graduations
+    const nent = bornes.filter(r => !entier(r)).sort((a, b) => a - b), tous = [...bornes].sort((a, b) => a - b);
+    nent.forEach(r => { const g = tous.filter(q => q < r).at(-1), d = tous.find(q => q > r), pr = q => q !== undefined && Math.abs(sx(q) - sx(r)) < t * 3, a = pr(g) && !pr(d) ? "start" : pr(d) && !pr(g) ? "end" : "middle";
+      texte(sx(r) + (a === "start" ? -t * .5 : a === "end" ? t * .5 : 0), y0 + 20 + t * .95, nbB(r), "var(--sol)", { w: 700, t: t * 1.15, a }); });
+    for (let x = C.X[0] + 1; x < C.X[1]; x++) { const b = bornes.includes(x); if ((!x && Z.etroit && !b) || (!b && nent.some(r => Math.abs(sx(r) - sx(x)) < t * 2.6))) continue; texte(x ? sx(x) : sx(0) - t * .55, y0 + 20 + t * .95, nb(x), b ? "var(--sol)" : "var(--discret)", b ? { w: 700, t: t * 1.15 } : {}); }
+    for (let y = C.Y[0] + 1; y < C.Y[1]; y++) if (y) { if (MODE === "k" && y !== E.k && Math.abs(sy(y) - sy(E.k)) < t * 1.2) continue; const b = MODE === "k" && y === E.k, w = t * 1.3; if (b) el("rect", { x: sx(0) - w - 5, y: sy(y) - t * .7, width: w, height: t * 1.4, fill: "var(--carte)" });
+      texte(sx(0) - 9, sy(y) + t * .36, nb(y), b ? "var(--rouge)" : "var(--discret)", { a: "end", w: b ? 700 : 400 }); }
+    if (MODE === "k" && !entier(E.k)) { const w = t * 2; el("rect", { x: sx(0) - w - 6, y: sy(E.k) - t * .7, width: w, height: t * 1.4, fill: "var(--carte)" }); }
+    if (MODE === "k" && !entier(E.k)) texte(sx(0) - 9, sy(E.k) + t * .36, nb(E.k), "var(--rouge)", { a: "end", w: 700 });
+    if (bilan) crochets(S);
+    if (E.mode === "essai" && !E.juste) { crochets(E.rep);
+      E.rep.forEach((z, i) => ["u", "v"].forEach(b => { el("circle", { cx: sx(z[b]), cy: y0, r: Z.etroit ? 17 : 15, fill: "var(--sol)", opacity: .28 });
+        prises.push({ x: sx(z[b]), y: y0, r: 24, cur: "ew-resize", f: p => { let n = Math.max(C.X[0] + 1, Math.min(C.X[1] - 1, Math.round(Z.ix(p.x))));
+          const o = E.rep[1 - i], mini = b === "v" ? z.u + 1 : o && i === 1 ? o.v : -99, maxi = b === "u" ? z.v - 1 : o && i === 0 ? o.u : 99; n = Math.max(mini, Math.min(maxi, n)); if (n !== z[b]) { z[b] = n; E.msg = ""; dessine(); } } }); })); }
+    if (E.mode === "explorer") explorer(y0);
+    // zones de prise : au-dessus de tout, elles seules bloquent le défilement au doigt
+    prises.forEach(q => el("circle", { cx: q.x, cy: q.y, r: q.r, fill: "transparent", style: `touch-action:none;cursor:${q.cur}` }));
+    constat(S);
   }
-  window.addEventListener("keydown", e => { if (e.key === "ArrowUp" || e.key === "ArrowDown") { dec = Math.max(-3, Math.min(3, dec + (e.key === "ArrowUp" ? .5 : -.5))); e.preventDefault(); dessine(); } });
-  dessine();
+  function explorer(y0) {
+    const C = c(), { sx, sy } = Z, x = E.x, y = C.F(x), r = ref(x), ok = vrai(ecart(x), E.s) && !(C.ouvert && x === C.a);
+    el("line", { x1: sx(x), x2: sx(x), y1: Math.min(sy(y), sy(r), y0), y2: Math.max(sy(y), sy(r), y0), stroke: "var(--discret)", "stroke-width": 2, "stroke-dasharray": "3 5" });
+    el("line", { x1: sx(x), x2: sx(x), y1: sy(y), y2: sy(r), stroke: ok ? "var(--sol)" : "var(--faux)", "stroke-width": ok ? 9 : 6 });
+    el("circle", { cx: sx(x), cy: sy(r), r: 7, fill: MODE === "k" ? "var(--rouge)" : "var(--gcourbe)", stroke: "var(--carte)", "stroke-width": 2 });
+    el("circle", { cx: sx(x), cy: sy(y), r: 8, fill: "var(--courbe)", stroke: "var(--carte)", "stroke-width": 2 });
+    el("circle", { cx: sx(x), cy: y0, r: 22, fill: ok ? "var(--sol)" : "var(--faux)", opacity: .25 });
+    el("circle", { cx: sx(x), cy: y0, r: 11, fill: ok ? "var(--sol)" : "var(--faux)", stroke: "var(--carte)", "stroke-width": 2 });
+    texte(sx(x) + 20, y0 - 14, "x", ok ? "var(--sol)" : "var(--faux)", { math: 1, t: Z.t * 1.35, w: 600 }).setAttribute("font-style", "italic");
+    prises.push({ x: sx(x), y: y0, r: 32, cur: "ew-resize", f: p => { E.run = 0; va(Z.ix(p.x), true); dessine(); } });
+  }
+  /* hauteur k : tout nombre au dixième, avec un léger aimant sur les demis */
+  function fixe(y) {
+    const C = c(), d = Math.round(y * 2) / 2; let k = Math.abs(y - d) < .13 ? d : Math.round(y * 10) / 10;
+    k = Math.max(C.Y[0], Math.min(C.Y[1], k)); if (k !== E.k) { E.k = k; E.vu = []; E.run = 0; rendre(); }
+  }
+  /* déplace x et colorie l'axe : vert si l'inégalité est vraie, gris sinon */
+  function va(x, aimant) {
+    const C = c(), P = .05; x = Math.max(C.a, Math.min(C.b, x));
+    if (aimant && Math.abs(x - Math.round(x)) < .13) x = Math.round(x); else x = Math.round(x * 10) / 10;
+    const lim = [...inter()], bouts = [E.x, x].sort((a, b) => a - b), pts = [bouts[0], ...lim.filter(r => r > bouts[0] && r < bouts[1]), bouts[1]];
+    for (let i = 0; i < pts.length - 1; i++) if (pts[i + 1] - pts[i] > 1e-9) ajoute(pts[i], pts[i + 1], vrai(ecart((pts[i] + pts[i + 1]) / 2), E.s));
+    E.x = x;
+  }
+  function ajoute(u, v, ok) { const L = E.vu.filter(z => !(z[2] === ok && z[0] <= v + 1e-9 && z[1] >= u - 1e-9 && ((u = Math.min(u, z[0])), (v = Math.max(v, z[1])), true))); L.push([u, v, ok]); E.vu = L; }
+
+  /* ---------- textes ---------- */
+  function constat(S) {
+    let h = "";
+    if (E.mode === "explorer") {
+      const C = c(), x = E.x, y = C.F(x), r = ref(x), hors = C.ouvert && x === C.a, ok = vrai(ecart(x), E.s) && !hors;
+      const val = v => Math.abs(v - Math.round(v * 10) / 10) < 1e-6 ? `= ${nb(v)}` : `≈ ${nb(v)}`;
+      // l'écart affiché ne doit pas contredire le verdict quand les deux images sont presque égales
+      const d = Math.abs(y - r) > 1e-6 && nb(y) === nb(r) ? 2 : 1, v2 = v => Math.abs(v - Math.round(v * 10 ** d) / 10 ** d) < 1e-6 ? `= ${nb(v, d)}` : `≈ ${nb(v, d)}`;
+      h = hors ? `${I("f")} n'est pas définie en ${nb(x)} : <b>${nb(x)} n'est pas solution</b>.`
+        : `<span class="nc">${F(nb(x))} ${v2(y)}</span>${MODE === "g" ? ` et <span class="nc">${G(nb(x))} ${v2(r)}</span>` : ""}. L'inégalité ${ineq()} est ${ok ? "vraie" : "fausse"} : <b class="${ok ? "sol" : ""}">${nb(x)} ${ok ? "est" : "n'est pas"} solution</b>.`;
+    } else if (E.mode === "lire") {
+      const R = inter(), L = R.map(v => nbB(v)), env = S.some(z => !exact(z.u) || !exact(z.v)), liste = L.length > 1 ? L.slice(0, -1).join(", ") + " et " + L.at(-1) : L[0];
+      const vide = !S.length;
+      h = [ MODE === "k" ? `On trace la droite d'équation ${I("y")} = ${nb(E.k)}, puis on compare ${CF} à cette droite.` : `On compare la position de ${CF} à celle de ${CG}.`,
+        R.length ? `On repère ${R.length > 1 ? "les points d'intersection" : "le point d'intersection"}, puis on lit ${R.length > 1 ? "leurs abscisses" : "son abscisse"} : <b>${R.every(exact) ? "" : "environ "}${liste}</b>.` : `${CF} et ${objet()} n'ont aucun point commun.`,
+        vide ? `Aucun point de ${CF} n'est situé ${deObjet()}.` : `On garde les points de ${CF} situés <b>${MOTS[E.s]}</b> ${objet()}.`,
+        `${vide ? "Il n'y a aucune solution" : "On lit les abscisses de ces points"} : <span class="nc"><i>S</i> = <b class="sol">${ecrit(S)}</b></span>${vide || !R.length ? "" : E.s === "<" || E.s === ">" ? `<small>Inégalité stricte : aux points d'intersection, il y a égalité, donc ces abscisses sont exclues.</small>` : `<small>Inégalité large : aux points d'intersection, il y a égalité, donc ces abscisses sont comprises.</small>`}` ][E.etape];
+      if (E.etape === 3 && env) h += `<small>Les bornes à virgule sont lues sur le graphique : ce sont des valeurs approchées.</small>`;
+      if (E.etape === 3 && c().ouvert && S.some(z => z.u === c().a)) h += `<small>${nb(c().a)} est exclu : ${I("f")} n'y est pas définie.</small>`;
+    } else {
+      h = `<span class="nc">Résoudre ${ineq()} :</span> <span class="nc"><i>S</i> = ${E.rep.map((z, i) => `<button type="button" class="cr" data-cr="${i}u" aria-label="Changer le crochet de gauche">${crochet(z, 1)}</button>${nb(z.u)} ; ${nb(z.v)}<button type="button" class="cr" data-cr="${i}v" aria-label="Changer le crochet de droite">${crochet(z, 0)}</button>`).join(" ∪ ")}</span>${E.msg ? `<small class="${E.juste ? "bien" : "revoir"}">${E.msg}</small>` : ""}`;
+    }
+    $("constat").innerHTML = h;
+  }
+  const CHAP = {
+    explorer: () => `Faites glisser ${I("x")} sur l'axe des abscisses. L'axe devient <b class="sol">vert</b> là où l'inégalité est vraie.${MODE === "k" ? ` Faites aussi glisser la droite rouge : ${I("k")} prend la valeur que vous voulez.` : ""}`,
+    lire: () => `Les étapes de la lecture graphique, comme au tableau.`,
+    essai: () => `Placez les bornes sur l'axe, puis touchez un crochet pour le retourner.` };
+  const bouton = (txt, f, o = {}) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = txt; b.disabled = !!o.off; if (o.fort) b.className = "fort"; b.onclick = f; $("cmd").appendChild(b); return b; };
+  function rendre() {
+    $("titre").innerHTML = E.mode === "essai" ? "À vous de lire !" : `Résoudre graphiquement <span class="nc">${F(I("x"))} ${H[E.s]} ${MODE === "k" ? I("k") : G(I("x"))}</span>`;
+    $("chapeau").innerHTML = CHAP[E.mode]();
+    $("reglages").hidden = E.mode === "essai";
+    document.querySelectorAll("[data-m]").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === E.mode));
+    $("signes").innerHTML = SY.map(s => `<button type="button" data-s="${s}" aria-pressed="${s === E.s}">${F(I("x"))} ${H[s]} ${MODE === "k" ? I("k") : G(I("x"))}</button>`).join("");
+    $("figures").innerHTML = FIG.map((_, i) => `<button type="button" data-i="${i}" aria-pressed="${i === E.i}">Figure ${i + 1}</button>`).join("");
+    $("cmd").textContent = "";
+    if (MODE === "k" && E.mode !== "essai") { const C = c(), g = document.createElement("span"); g.className = "pas"; const deb = $("cmd").childNodes.length;
+      bouton("−", () => fixe(Math.ceil(E.k * 2 - 1 - 1e-6) / 2), { off: E.k <= C.Y[0] }).setAttribute("aria-label", "Diminuer k"); g.innerHTML = `${I("k")} = ${nb(E.k)}`; $("cmd").appendChild(g);
+      bouton("+", () => fixe(Math.floor(E.k * 2 + 1 + 1e-6) / 2), { off: E.k >= C.Y[1] }).setAttribute("aria-label", "Augmenter k");
+      const b = document.createElement("span"); b.className = "bloc-k"; b.append(...[...$("cmd").childNodes].slice(deb)); $("cmd").appendChild(b); }
+    if (E.mode === "explorer") {
+      bouton(E.run ? "Pause" : "Animer", balaye, { fort: 1 }); bouton("Effacer", () => { E.run = 0; E.vu = []; rendre(); });
+      const l = document.createElement("label"); l.innerHTML = 'Vitesse <input type="range" min="0.3" max="2.5" step="0.1">'; const i = l.querySelector("input"); i.value = E.vit; i.oninput = () => { E.vit = +i.value; }; $("cmd").appendChild(l);
+    } else if (E.mode === "lire") {
+      bouton("Étape précédente", () => { E.etape--; rendre(); }, { off: E.etape === 0 }); bouton("Étape suivante", () => { E.etape++; rendre(); }, { off: E.etape === 3, fort: 1 });
+    } else {
+      if (!E.juste) { bouton("Vérifier", verifie, { fort: 1 }); E.rep.length < 2 ? bouton("Ajouter un intervalle", ajouteInt) : bouton("Retirer un intervalle", () => { E.rep.pop(); E.msg = ""; rendre(); }); }
+      bouton("Autre question", question, { fort: E.juste });
+    }
+    dessine();
+  }
+  function repart() { E.vu = []; E.run = 0; E.etape = 0; E.x = c().a + 1; rendre(); }
+  function balaye() {
+    if (E.run) { E.run = 0; return rendre(); }
+    const C = c(); if (E.x >= C.b || !E.vu.length) { E.vu = []; E.x = C.a; }
+    const jeton = E.run = Date.now() + Math.random(); let prec = null, x = E.x;
+    const pas = t => { if (E.run !== jeton) return; if (prec !== null) x += Math.min(.1, (t - prec) / 1000) * 1.1 * E.vit; prec = t; va(x); if (x >= C.b) { va(C.b); E.run = 0; return rendre(); } dessine(); requestAnimationFrame(pas); };
+    rendre(); requestAnimationFrame(pas);
+  }
+  /* ---------- entraînement ---------- */
+  let dernier = "";
+  function question() {
+    for (let n = 0; n < 200; n++) { E.i = Math.floor(Math.random() * FIG.length); E.s = SY[Math.floor(Math.random() * 4)]; if (MODE === "k") E.k = c().K[Math.floor(Math.random() * c().K.length)];
+      const S = solutions(), id = E.i + E.s + (MODE === "k" ? E.k : ""); if (id !== dernier && inter().length && S.length && S.length < 3 && S.every(z => z.v > z.u)) { dernier = id; break; } }
+    E.rep = [{ u: -1, v: 1, fu: true, fv: true }]; E.msg = ""; E.juste = false; rendre();
+  }
+  function ajouteInt() { const C = c(), z = E.rep[0]; if (z.v <= C.X[1] - 3) E.rep.push({ u: z.v + 1, v: z.v + 2, fu: true, fv: true }); else { E.rep = [{ u: z.u, v: Math.max(z.u + 1, z.v - 3), fu: z.fu, fv: z.fv }]; const w = E.rep[0]; if (w.v + 2 > C.X[1] - 1) { w.u = C.X[0] + 1; w.v = w.u + 1; } E.rep.push({ u: w.v + 1, v: w.v + 2, fu: true, fv: true }); } E.msg = ""; rendre(); }
+  function verifie() {
+    const S = solutions(), R = E.rep, bornes = S.length === R.length && S.every((z, i) => z.u === R[i].u && z.v === R[i].v), C = c();
+    if (bornes && S.every((z, i) => z.fu === R[i].fu && z.fv === R[i].fv)) { E.juste = true; E.msg = `Exact : on garde les points de ${CF} situés ${deObjet()}.`; }
+    else if (bornes) { const z = S.findIndex((z, i) => z.fu !== R[i].fu || z.fv !== R[i].fv), b = S[z].fu !== R[z].fu ? S[z].u : S[z].v;
+      E.msg = `Les bornes sont bonnes, pas tous les crochets. Regardez en ${nb(b)} : ${inter().includes(b) ? `il y a égalité. L'inégalité est-elle stricte ou large ?` : C.ouvert && b === C.a ? `${I("f")} y est-elle définie ?` : `c'est une extrémité de la courbe. L'inégalité y est-elle vraie ?`}`; }
+    else if (R.some(z => vrai(ecart(Math.max(C.a, Math.min(C.b, (z.u + z.v) / 2))), E.s) === false)) E.msg = `Prenez un nombre de votre intervalle : le point de ${CF} qui a cette abscisse est-il situé ${deObjet()} ?`;
+    else if (R.some(z => z.u < C.a || z.v > C.b)) E.msg = `Attention : on ne garde que des réels pour lesquels ${I("f")} est définie.`;
+    else E.msg = R.length < S.length ? "Il manque des solutions : la courbe convient à plusieurs endroits." : `Relisez les abscisses des points d'intersection et des extrémités de la courbe.`;
+    rendre();
+  }
+  /* ---------- événements ---------- */
+  $("modes").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; E.run = 0; const avant = E.mode; E.mode = b.dataset.m; if (E.mode === "essai") question(); else { if (avant === "essai") { E.s = "≤"; E.i = 0; E.k = FIG[0].k; } repart(); } });
+  $("signes").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) { E.s = b.dataset.s; repart(); } });
+  $("figures").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { E.i = +b.dataset.i; E.k = c().k; repart(); } });
+  $("constat").addEventListener("click", e => { const b = e.target.closest("[data-cr]"); if (!b || E.juste) return; const z = E.rep[+b.dataset.cr[0]], f = "f" + b.dataset.cr[1]; z[f] = !z[f]; E.msg = ""; dessine(); });
+  const lieu = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+  let tenue = null;
+  svg.addEventListener("pointerdown", e => { const p = lieu(e); let q = -1, m = 1e9; prises.forEach((z, i) => { const d = Math.hypot(z.x - p.x, z.y - p.y); if (d < z.r + 6 && d <= m) { m = d; q = i; } }); if (q < 0) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch {} tenue = q; });
+  svg.addEventListener("pointermove", e => { if (tenue !== null && prises[tenue]) prises[tenue].f(lieu(e)); });
+  ["pointerup", "pointercancel"].forEach(t => svg.addEventListener(t, () => { if (tenue !== null) { tenue = null; if (E.mode === "explorer") rendre(); } }));
+  svg.addEventListener("keydown", e => { const d = { ArrowLeft: -.5, ArrowRight: .5 }[e.key]; if (d && E.mode === "explorer") { e.preventDefault(); E.run = 0; va(E.x + d, true); dessine(); } });
+  window.addEventListener("resize", () => dessine());
+  rendre();
+  document.fonts?.ready.then(() => dessine());
 })();
 </script>
 
@@ -216,5 +404,10 @@ body.plein-ecran .constat { font-size: clamp(20px, 2.6vw, 30px); }
   etat(location.hash === "#plein");
 })();
 </script>
-
+<style>
+/* tout tient sur un écran bas : la figure s'adapte à la hauteur restante */
+.page svg:not(.mini) { max-height: max(300px, calc(100vh - 440px)); }
+body.plein-ecran .page svg:not(.mini) { max-height: max(240px, calc(100vh - 385px)); }
+@media (max-width: 600px) { .page svg:not(.mini), body.plein-ecran .page svg:not(.mini) { max-height: none; } }
+</style>
 </body></html>

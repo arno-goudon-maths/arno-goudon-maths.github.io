@@ -124,7 +124,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
   // ------------------------------------------------------------------ scènes
   const S = {};
 
-  S.e13 = { titre: "Exercice 13 · La salle de spectacle", chapeau: "La rangée n compte s<sub>n</sub> = 20 + 2(n − 1) sièges : chaque rangée a 2 sièges de plus que la précédente. Le total se lit en appariant la première et la dernière rangée.",
+  S.e13 = { titre: "Exercice 17 · La salle de spectacle", chapeau: "La rangée n compte s<sub>n</sub> = 20 + 2(n − 1) sièges : chaque rangée a 2 sièges de plus que la précédente. Le total se lit en appariant la première et la dernière rangée.",
     init(c) {
       let k = 25;
       curseur(c, "rangées", 1, 25, 1, k, v => { k = v; draw(); }, v => fr(v, 0));
@@ -143,7 +143,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
       draw();
     } };
 
-  S.e27 = { titre: "Exercice 27 · Les grains de blé de l'échiquier", chapeau: "Sur la case k, on pose 2<sup>k−1</sup> grains. Le total des k premières cases vaut 1 + 2 + … + 2<sup>k−1</sup> = 2<sup>k</sup> − 1.",
+  S.e27 = { titre: "Exercice 34 · Les grains de blé de l'échiquier", chapeau: "Sur la case k, on pose 2<sup>k−1</sup> grains. Le total des k premières cases vaut 1 + 2 + … + 2<sup>k−1</sup> = 2<sup>k</sup> − 1.",
     init(c) {
       let k = 10;
       curseur(c, "case k", 1, 64, 1, k, v => { k = v; draw(); }, v => fr(v, 0));
@@ -170,7 +170,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
       draw();
     } };
 
-  S.e28 = { titre: "Exercice 28 · La balle qui rebondit", chapeau: "Lâchée de 10 m, la balle remonte à chaque rebond aux 3/5 de la hauteur précédente : après le k-ième rebond, elle monte à 10 × 0,6<sup>k</sup> m.",
+  S.e28 = { titre: "Exercice 35 · La balle qui rebondit", chapeau: "Lâchée de 10 m, la balle remonte à chaque rebond aux 3/5 de la hauteur précédente : après le k-ième rebond, elle monte à 10 × 0,6<sup>k</sup> m.",
     init(c) {
       const h = k => 10 * 0.6 ** k, NR = 9;
       // découpage en phases : chute initiale, puis montée-descente de chaque rebond (durées ∝ √h)
@@ -199,7 +199,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
       draw();
     } };
 
-  S.e30 = { titre: "Exercice 30 · La rumeur", chapeau: "Le jour n, 3<sup>n</sup> personnes apprennent la rumeur ; au soir du jour n, 1 + 3 + … + 3<sup>n</sup> = (3<sup>n+1</sup> − 1)/2 personnes la connaissent. Échelle logarithmique.",
+  S.e30 = { titre: "Pour s'entraîner · La rumeur", chapeau: "Le jour n, 3<sup>n</sup> personnes apprennent la rumeur ; au soir du jour n, 1 + 3 + … + 3<sup>n</sup> = (3<sup>n+1</sup> − 1)/2 personnes la connaissent. Échelle logarithmique.",
     init(c) {
       let n = 10;
       curseur(c, "jour n", 0, 20, 1, n, v => { n = v; draw(); }, v => fr(v, 0));
@@ -219,7 +219,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
       draw();
     } };
 
-  const sceneCapital = { titre: "Exercices 32 et 33 · Intérêts simples ou composés", chapeau: "Inès : C<sub>n</sub> = 2000 + 60n (suite arithmétique). Jules : v<sub>n</sub> = 2000 × 1,03<sup>n</sup> (suite géométrique). Les intérêts composés rapportent des intérêts à leur tour.",
+  const sceneCapital = { titre: "Exercices 38 et 39 · Intérêts simples ou composés", chapeau: "Inès : C<sub>n</sub> = 2000 + 60n (suite arithmétique). Jules : v<sub>n</sub> = 2000 × 1,03<sup>n</sup> (suite géométrique). Les intérêts composés rapportent des intérêts à leur tour.",
     init(c) {
       let n = 10;
       curseur(c, "n", 0, 30, 1, n, v => { n = v; draw(); }, v => fr(v, 0));
@@ -238,7 +238,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
     } };
   S.e32 = sceneCapital;
 
-  S.e34 = { titre: "Exercice 34 · Mathématopolis : deux modèles", chapeau: "Modèle A : u<sub>n</sub> = 10 000 + 200n (+ 200 habitants par an). Modèle B : v<sub>n</sub> = 10 000 × 1,01<sup>n</sup> (+ 1 % par an). Le modèle B finit-il par dépasser le modèle A ?",
+  S.e34 = { titre: "Pour s'entraîner · Mathématopolis : deux modèles", chapeau: "Modèle A : u<sub>n</sub> = 10 000 + 200n (+ 200 habitants par an). Modèle B : v<sub>n</sub> = 10 000 × 1,01<sup>n</sup> (+ 1 % par an). Le modèle B finit-il par dépasser le modèle A ?",
     init(c) {
       let n = 10;
       curseur(c, "n", 0, 160, 1, n, v => { n = v; draw(); }, v => fr(v, 0));
@@ -257,7 +257,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
       draw();
     } };
 
-  S.e35 = { titre: "Exercice 35 · Plier une feuille jusqu'à la Lune", chapeau: "Après k pliages, l'épaisseur vaut 0,1 × 2<sup>k</sup> mm. Échelle logarithmique : chaque graduation multiplie la hauteur par 10.",
+  S.e35 = { titre: "Exercice 40 · Plier une feuille jusqu'à la Lune", chapeau: "Après k pliages, l'épaisseur vaut 0,1 × 2<sup>k</sup> mm. Échelle logarithmique : chaque graduation multiplie la hauteur par 10.",
     init(c) {
       let k = 10;
       curseur(c, "pliages k", 0, 45, 1, k, v => { k = v; draw(); }, v => fr(v, 0));
@@ -299,10 +299,10 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
       }
       draw();
     } });
-  S.e36 = Object.assign({ titre: "Exercice 36 · u<sub>n+1</sub> = 0,5u<sub>n</sub> + 10", chapeau: "Construction en escalier à partir de u<sub>0</sub> = 50 : on monte jusqu'à la droite y = 0,5x + 10, puis on revient sur y = x." }, escalier(0.5, 10, 50, [0, 55, 0, 40], [5, 5], 20));
-  S.e37 = Object.assign({ titre: "Exercice 37 · u<sub>n+1</sub> = 0,6u<sub>n</sub> + 40", chapeau: "Escalier à partir de u<sub>0</sub> = 130 : la suite décroît vers 100. L'algorithme cherche le premier terme inférieur ou égal à 105 (droite violette)." }, escalier(0.6, 40, 130, [90, 135, 90, 125], [5, 5], 100, 105));
+  S.e36 = Object.assign({ titre: "Pour s'entraîner · u<sub>n+1</sub> = 0,5u<sub>n</sub> + 10", chapeau: "Construction en escalier à partir de u<sub>0</sub> = 50 : on monte jusqu'à la droite y = 0,5x + 10, puis on revient sur y = x." }, escalier(0.5, 10, 50, [0, 55, 0, 40], [5, 5], 20));
+  S.e37 = Object.assign({ titre: "Exercice 41 · u<sub>n+1</sub> = 0,6u<sub>n</sub> + 40", chapeau: "Escalier à partir de u<sub>0</sub> = 130 : la suite décroît vers 100. L'algorithme cherche le premier terme inférieur ou égal à 105 (droite violette)." }, escalier(0.6, 40, 130, [90, 135, 90, 125], [5, 5], 100, 105));
 
-  S.e38 = { titre: "Exercice 38 · Les donateurs de l'association", chapeau: "u<sub>n+1</sub> = 0,8u<sub>n</sub> + 300 et u<sub>n</sub> = 1500 − 500 × 0,8<sup>n</sup> : le nombre de donateurs augmente, mais reste toujours sous 1 500.",
+  S.e38 = { titre: "Pour s'entraîner · Les donateurs de l'association", chapeau: "u<sub>n+1</sub> = 0,8u<sub>n</sub> + 300 et u<sub>n</sub> = 1500 − 500 × 0,8<sup>n</sup> : le nombre de donateurs augmente, mais reste toujours sous 1 500.",
     init(c) {
       let n = 5;
       curseur(c, "n", 0, 25, 1, n, v => { n = v; draw(); }, v => fr(v, 0));
@@ -318,7 +318,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
       draw();
     } };
 
-  S.e39 = { titre: "Exercice 39 · À vélo ou en bus ?", chapeau: "Simulation des trajets de Léo : vélo (bleu) ou bus (orange). La fréquence des jours à vélo se rapproche de 4/7 ≈ 0,57, comme p<sub>n</sub> = 4/7 + 3/7 × 0,3<sup>n</sup>.",
+  S.e39 = { titre: "Exercice 42 · À vélo ou en bus ?", chapeau: "Simulation des trajets de Léo : vélo (bleu) ou bus (orange). La fréquence des jours à vélo se rapproche de 4/7 ≈ 0,57, comme p<sub>n</sub> = 4/7 + 3/7 × 0,3<sup>n</sup>.",
     init(c) {
       let jours = [true], tps = 0;
       const N = 300;
@@ -342,7 +342,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
       draw();
     } };
 
-  S.e40 = { titre: "Exercice 40 · Le café refroidit", chapeau: "Loi de Newton : T<sub>n+1</sub> = 0,8T<sub>n</sub> + 2, d'où T<sub>n</sub> = 10 + 70 × 0,8<sup>n</sup>. La température se rapproche de celle de la pièce, 10 °C.",
+  S.e40 = { titre: "Pour s'entraîner · Le café refroidit", chapeau: "Loi de Newton : T<sub>n+1</sub> = 0,8T<sub>n</sub> + 2, d'où T<sub>n</sub> = 10 + 70 × 0,8<sup>n</sup>. La température se rapproche de celle de la pièce, 10 °C.",
     init(c) {
       let s = 40, m = 0;
       const a = animateur(c, dt => { m = Math.min(25, m + dt * 1.2); draw(); }, () => m >= 25, 1);
@@ -384,7 +384,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
   // tableau d'amortissement : C_{n+1} = (1 + t)C_n − M
   function amortissement(C0, t, M, max = 2000) { const L = [C0]; while (L[L.length - 1] > 1e-6 && L.length <= max) { const c = L[L.length - 1]; L.push(Math.max(0, (1 + t) * c - M)); } return L; }
 
-  S.e41 = { titre: "Exercice 41 · Le prêt de Tom", chapeau: "Tom emprunte 10 000 € à 0,5 % par mois : C<sub>n+1</sub> = 1,005C<sub>n</sub> − M. Faites varier la mensualité M.",
+  S.e41 = { titre: "Exercice 43 · Le prêt de Tom", chapeau: "Tom emprunte 10 000 € à 0,5 % par mois : C<sub>n+1</sub> = 1,005C<sub>n</sub> − M. Faites varier la mensualité M.",
     init(c) {
       let M = 500;
       curseur(c, "mensualité M", 100, 1000, 10, M, v => { M = v; draw(); }, v => fr(v, 0) + " €");
@@ -403,7 +403,7 @@ svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user
       draw();
     } };
 
-  S.e42 = { titre: "Exercice 42 · Le prêt immobilier de Léa", chapeau: "La banque calcule la mensualité M = C<sub>0</sub> × t × (1 + t)<sup>N</sup> / ((1 + t)<sup>N</sup> − 1). Au début, l'essentiel de chaque mensualité paie les intérêts.",
+  S.e42 = { titre: "Exercice 44 · Le prêt immobilier de Léa", chapeau: "La banque calcule la mensualité M = C<sub>0</sub> × t × (1 + t)<sup>N</sup> / ((1 + t)<sup>N</sup> − 1). Au début, l'essentiel de chaque mensualité paie les intérêts.",
     vues: ["Capital restant dû", "Composition des mensualités"],
     init(c, vue) {
       let C0 = 150000, tp = 0.4, ans = 20;

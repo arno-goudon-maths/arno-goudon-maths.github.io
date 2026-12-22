@@ -1,134 +1,182 @@
-<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-</head><body>
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Produit par un réel</title>
+<meta name="claude:search" content="Page interactive de mathématiques de seconde : on fait varier le réel k et l'on observe la direction, le sens et la norme du vecteur ku, comparés à ceux du vecteur u.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Cours, chapitre 4, « Produit d'un vecteur par un nombre réel » : u en bleu.
-   k u : violet si k > 0 (même sens), orange si k < 0 (sens contraire). */
+/* Chapitre 4 de 2nde : premier vecteur en bleu, deuxième vecteur en rouge, somme (ou résultat) en noir. */
 :root {
-  --papier: #f7f8fa; --carte: #ffffff; --encre: #1b1f24; --discret: #5d6672; --filet: #d9dee5; --grille: #e2e6ec;
-  --u: #1f5fd6; --pos: #7c3aed; --neg: #f07800;
+  --papier: #f7f8fa; --carte: #ffffff; --encre: #1b1f24; --discret: #5d6672; --filet: #d9dee5; --grille: #d9dfe7;
+  --un: #1a56db; --deux: #e0161b; --joint: #ffd84d; --oui: #00803a;
   --math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
-  --ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --autour: 400px; --plein: 240px;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --papier: #14171c; --carte: #1c2027; --encre: #e8ebf0; --discret: #9aa4b1; --filet: #313844; --grille: #262c35; --u: #6fa3f0; --pos: #b48cff; --neg: #ff9a3c; color-scheme: dark; }
+  :root:not([data-theme="light"]) { --papier: #14171c; --carte: #1c2027; --encre: #f1f3f7; --discret: #9aa4b1; --filet: #313844; --grille: #333b47; --un: #6fa3f0; --deux: #ff6b6e; --joint: #8a6d00; --oui: #4ade80; color-scheme: dark; }
 }
-:root[data-theme="dark"] { --papier: #14171c; --carte: #1c2027; --encre: #e8ebf0; --discret: #9aa4b1; --filet: #313844; --grille: #262c35; --u: #6fa3f0; --pos: #b48cff; --neg: #ff9a3c; color-scheme: dark; }
+:root[data-theme="dark"] { --papier: #14171c; --carte: #1c2027; --encre: #f1f3f7; --discret: #9aa4b1; --filet: #313844; --grille: #333b47; --un: #6fa3f0; --deux: #ff6b6e; --joint: #8a6d00; --oui: #4ade80; color-scheme: dark; }
 * { box-sizing: border-box; }
 body { background: var(--papier); color: var(--encre); font-family: var(--ui); font-size: 15px; line-height: 1.5; margin: 0; }
-.page { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; display: grid; gap: 14px; }
-.niveau { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--discret); }
-h1 { font-family: var(--math); font-weight: 600; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0; text-wrap: balance; }
-.chapeau { margin: 0; color: var(--discret); max-width: 68ch; }
-.vec { font-family: var(--math); font-style: italic; position: relative; display: inline-block; padding-top: .18em; }
-.vec::before { content: ""; position: absolute; left: .02em; right: -.06em; top: .02em; height: 0; border-top: 1.5px solid currentColor; }
-.vec::after { content: ""; position: absolute; right: -.1em; top: -.16em; border: .2em solid transparent; border-left: .32em solid currentColor; border-right: 0; }
-.u { color: var(--u); } .pos { color: var(--pos); } .neg { color: var(--neg); }
-.figure { background: var(--carte); border: 1px solid var(--filet); border-radius: 10px; padding: 6px; touch-action: none; }
-svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
-.poignee { cursor: grab; } .poignee:active { cursor: grabbing; }
-.constat { font-size: clamp(16px, 2.2vw, 20px); text-align: center; margin: 0; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--filet); background: var(--carte); }
-.constat .k { font-family: var(--math); font-size: 1.15em; }
-</style>
+.page { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 28px; display: grid; gap: 12px; }
+.niveau { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--discret); padding-right: 120px; }
+h1 { font-family: var(--math); font-weight: 600; font-size: clamp(26px, 4vw, 34px); line-height: 1.2; margin: 0; text-wrap: balance; }
+.chapeau { margin: 0; color: var(--discret); max-width: 78ch; line-height: 1.6; }
+.vec { font-family: var(--math); font-style: italic; position: relative; display: inline-block; margin-inline: .06em; line-height: 1.2; }
+.vec::before { content: ""; position: absolute; left: .02em; right: -.02em; top: -.07em; height: 0; border-top: 1.5px solid currentColor; }
+.vec::after { content: ""; position: absolute; right: -.12em; top: calc(-.07em + .75px - .17em); border: .17em solid transparent; border-left: .3em solid currentColor; border-right: 0; }
+.figure { background: var(--carte); border: 1px solid var(--filet); border-radius: 10px; padding: 6px; touch-action: pan-y; }
+#g { display: block; width: 100%; height: auto; max-height: max(290px, calc(100vh - var(--autour))); user-select: none; -webkit-user-select: none; }
+.poignee { cursor: grab; touch-action: none; } .poignee:active { cursor: grabbing; }
+.constat { position: relative; font-family: var(--math); font-size: clamp(17px, 2.3vw, 21px); margin: 0; padding: 9px 14px; border-radius: 10px; border: 1.5px solid var(--filet); background: var(--carte); display: flex; align-items: center; justify-content: center; gap: .3em .5em; flex-wrap: wrap; min-height: 58px; line-height: 1.45; }
+.constat > span { white-space: nowrap; }
+.constat > .lg { flex-basis: 100%; white-space: normal; text-align: center; }
+.constat > .dit { font-size: .88em; color: var(--discret); }
+.nc { white-space: nowrap; }
+.col { display: inline-flex; align-items: center; }
+.col .p { font-size: 2.3em; font-weight: 300; line-height: 1; transform: scaleX(.6); }
+.col .c { display: inline-grid; grid-template-rows: auto auto; justify-items: center; line-height: 1.25; }
+sub { font-size: .7em; vertical-align: baseline; position: relative; top: .3em; }
+.un { color: var(--un); } .deux { color: var(--deux); } .res { color: var(--encre); }
+.oui { color: var(--oui); font-weight: 600; } .non { color: var(--discret); font-weight: 600; }
+.onglets { display: flex; flex-wrap: wrap; gap: 6px; }
+button.o, .cmd button { font: 500 14px var(--ui); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--filet); background: var(--carte); color: var(--encre); cursor: pointer; }
+button.o[aria-selected=true], .cmd button.fort { background: var(--encre); color: var(--papier); border-color: var(--encre); }
+button:focus-visible { outline: 3px solid var(--un); outline-offset: 2px; }
+button:disabled { opacity: .4; cursor: default; }
+.cmd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.cmd:empty { display: none; }
+.cmd label { font-size: 14px; color: var(--discret); display: inline-flex; gap: 8px; align-items: center; }
+.cmd input { width: 110px; accent-color: var(--encre); }
+</style></head><body>
 
 <div class="page">
   <span class="niveau">Seconde · Chapitre 4 · Vecteurs du plan</span>
   <h1>Produit d'un vecteur par un réel</h1>
-  <p class="chapeau">Faites glisser l'extrémité du vecteur <span class="vec u">u</span>, puis celle du vecteur <span class="m"><i>k</i></span><span class="vec pos">u</span> le long de sa droite pour changer le réel <i>k</i>.</p>
-  <div class="figure"><svg id="g" viewBox="0 0 900 560" role="img" aria-label="Un vecteur u et le vecteur k u sur un quadrillage"></svg></div>
+  <p class="chapeau">Tirez sur la pointe de <span class="vec un">u</span>, puis sur celle de <span class="nc deux"><i>k</i><span class="vec ">u</span></span> pour changer le réel <i>k</i>.</p>
+  <div class="figure"><svg id="g" role="img" aria-label="Un vecteur u et le vecteur ku sur un quadrillage"></svg></div>
+  <div class="cmd" id="cmd"></div>
   <p class="constat" id="constat" aria-live="polite"></p>
 </div>
 
 <script>
-(() => {
-  const NS = "http://www.w3.org/2000/svg", $ = id => document.getElementById(id);
-  const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
-  const NX = 18, NY = 11, U = 900 / (NX + 1), OX = U / 2, OY = (560 - NY * U) / 2;
-  const px = x => OX + x * U, py = y => OY + (NY - y) * U;
-  const svg = $("g");
-  const A = { x: 2, y: 8 };                 // origine de u
-  const B = { x: 9, y: 5 };                 // origine de k u
-  let u = { dx: 2, dy: 1 }, k = 2;
-  const nb = x => (Math.round(x * 100) / 100).toString().replace(".", ",").replace("-", "−");
+{
+/* Socle commun aux quatre pages du chapitre 4 : toute retouche se reporte dans les trois autres. */
+const NS = "http://www.w3.org/2000/svg", $ = id => document.getElementById(id), svg = $("g");
+const UN = "var(--un)", DEUX = "var(--deux)", ENC = "var(--encre)", GRIS = "var(--discret)";
+const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+const nb = (n, d = 1) => { const r = +n.toFixed(d) || 0; return (r < 0 ? "−" : "") + String(Math.abs(r)).replace(".", ","); };
+const par = n => n < 0 ? `(${nb(n)})` : nb(n);
+const SP = { i: "ı", j: "ȷ" }, V = (s, c = "") => `<span class="vec ${c}">${SP[s] || s}</span>`;   // i et j sans point sous la flèche
+const col = (a, b) => `<span class="col"><span class="p">(</span><span class="c"><span class="un">${a}</span><span class="deux">${b}</span></span><span class="p">)</span></span>`;
+const borne = (v, a, b) => Math.max(a, Math.min(b, v)), plus = (P, v) => ({ x: P.x + v.x, y: P.y + v.y }), au = p => ({ x: Math.round(p.x), y: Math.round(p.y) });
 
-  function fleche(x1, y1, x2, y2, c, ep) {
-    const L = Math.hypot(x2 - x1, y2 - y1);
-    if (L < 1) { svg.appendChild(el("circle", { cx: x1, cy: y1, r: 6, fill: c })); return; }
-    const ux = (x2 - x1) / L, uy = (y2 - y1) / L, t = 18;
-    svg.appendChild(el("line", { x1, y1, x2: x2 - ux * t * 0.8, y2: y2 - uy * t * 0.8, stroke: c, "stroke-width": ep, "stroke-linecap": "round" }));
-    svg.appendChild(el("path", { d: `M${x2},${y2} L${x2 - ux * t - uy * t * 0.45},${y2 - uy * t + ux * t * 0.45} L${x2 - ux * t + uy * t * 0.45},${y2 - uy * t - ux * t * 0.45} Z`, fill: c }));
-  }
-  function nomVec(x, y, txt, c, prefixe) {
-    const g = el("text", { x, y, "text-anchor": "middle", "font-family": "var(--math)", "font-style": "italic", "font-size": 24, fill: c });
-    g.textContent = (prefixe || "") + txt;
-    svg.appendChild(g);
-    const w = 11, xx = x + (prefixe ? prefixe.length * 5.5 : 0);
-    svg.appendChild(el("line", { x1: xx - w / 2, y1: y - 20, x2: xx + w / 2, y2: y - 20, stroke: c, "stroke-width": 1.5 }));
-    svg.appendChild(el("path", { d: `M${xx + w / 2 + 4},${y - 20} l-6,-3.5 l0,7 Z`, fill: c }));
-  }
+/* cadre : large (18 × 11 carreaux) ou étroit, sur téléphone (12 × 12 carreaux, écriture et traits plus gros) */
+let etroit, W, H, U, F, OX, OY, LX, LY, OBS = [];
+const largeur = () => svg.clientWidth || svg.parentNode.clientWidth;
+function cadre(o = {}) {
+  etroit = largeur() < 560; const e = etroit ? { U: 50, OY: 300, ...o.etroit } : { U: 50, OY: 280, ...o.large };
+  W = etroit ? 620 : 900; H = etroit ? 600 : 560; U = e.U; F = etroit ? 1.5 : 1.1; OX = W / 2; OY = e.OY; LX = etroit ? 5 : 8; LY = 5;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.textContent = ""; OBS = [];
+}
+const px = x => OX + x * U, py = y => OY - y * U;
+const dans = P => Math.abs(P.x) <= LX && Math.abs(P.y) <= LY;
+function grille() {
+  const m = Math.ceil(OX / U) + 14; for (let x = -m; x <= m; x++) add("line", { x1: px(x), y1: 0, x2: px(x), y2: H, stroke: "var(--grille)", "stroke-width": 1.2 });
+  for (let y = -Math.floor((H - OY) / U); y <= OY / U; y++) add("line", { x1: -600, y1: py(y), x2: W + 600, y2: py(y), stroke: "var(--grille)", "stroke-width": 1.2 });
+}
+/* obstacles que les étiquettes évitent : points échantillonnés sur les traits, rectangles des textes */
+const obstacle = (x1, y1, x2, y2, p = 3) => { const n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 7) || 1; for (let i = 0; i <= n; i++) OBS.push([x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n, p]); };
+function trait(P, Q, c, ep = 3, tirets, poids = 2) { const a = { x1: px(P.x), y1: py(P.y), x2: px(Q.x), y2: py(Q.y), stroke: c, "stroke-width": ep, "stroke-linecap": "round" }; if (tirets) a["stroke-dasharray"] = tirets === true ? "9 8" : tirets; if (poids) obstacle(a.x1, a.y1, a.x2, a.y2, poids); return add("line", a); }
+function fleche(P, Q, c, ep = 4.5, o = {}) {
+  const x1 = px(P.x), y1 = py(P.y), x2 = px(Q.x), y2 = py(Q.y), L = Math.hypot(x2 - x1, y2 - y1); if (L < 2) return;
+  if (etroit) ep *= 1.25; const ux = (x2 - x1) / L, uy = (y2 - y1) / L, t = Math.min((o.tete || 20) * (etroit ? 1.25 : 1), L * .6), w = t * .45;
+  const g = document.createElementNS(NS, "g"); svg.appendChild(g); if (o.classe) g.setAttribute("class", o.classe); if (o.op) g.setAttribute("opacity", o.op);
+  g.appendChild(add("line", { x1, y1, x2: x2 - ux * t * .8, y2: y2 - uy * t * .8, stroke: c, "stroke-width": ep, "stroke-linecap": "round" }));
+  g.appendChild(add("path", { d: `M${x2},${y2} L${x2 - ux * t - uy * w},${y2 - uy * t + ux * w} L${x2 - ux * t + uy * w},${y2 - uy * t - ux * w} Z`, fill: c }));
+  for (const z of ep > 11 ? [-ep * .7, 0, ep * .7] : [0]) obstacle(x1 - uy * z, y1 + ux * z, x2 - uy * z, y2 + ux * z); obstacle(x2 - ux * t - uy * w, y2 - uy * t + ux * w, x2 - ux * t + uy * w, y2 - uy * t - ux * w); return g;
+}
+const VECT = /[A-Z]{2}|[TP][₁₂]?|[uvij]/g;
+/* texte centré en (x ; y) ; si fl, chaque lettre de vecteur est en italique et porte sa flèche */
+function texte(x, y, s, c = ENC, fl = false, t = 22) {
+  t *= F; const e = add("text", { x, y: y + t * .32, "text-anchor": "middle", "font-family": "var(--math)", "font-size": t, fill: c, stroke: "var(--carte)", "stroke-width": 5 * F, "paint-order": "stroke", "stroke-linejoin": "round" });
+  const T = []; let i = 0; const pose = (z, it) => { if (!z) return; const n = document.createElementNS(NS, "tspan"); n.textContent = z; if (it) n.setAttribute("font-style", "italic"); e.appendChild(n); };
+  if (fl) for (const m of s.matchAll(VECT)) { pose(s.slice(i, m.index)); pose(SP[m[0]] || m[0], true); T.push([m.index, m.index + m[0].length - 1]); i = m.index + m[0].length; }
+  pose(s.slice(i)); const h = y - t * (/[A-ZT]/.test(s) ? .55 : .42);
+  for (const [a, b] of T) { let u = e.getStartPositionOfChar(a).x, v = e.getEndPositionOfChar(b).x; const m = (u + v) / 2 + t * .05, l = Math.max(t * .3, (v - u) / 2);
+    add("path", { d: `M${m - l},${h} H${m + l}`, stroke: c, "stroke-width": 1.5 * F }); add("path", { d: `M${m + l + 4 * F},${h} l${-6.5 * F},${-3.4 * F} v${6.8 * F} z`, fill: c }); }
+  const w = e.getComputedTextLength() / 2; for (let u = -w; u <= w + 1; u += Math.max(4, w / 3)) for (const v of [-.55, -.2, .2]) OBS.push([x + u, y + v * t, 4]);
+  return e;
+}
+/* choix de la place la plus dégagée parmi des positions candidates [x, y, malus] */
+function etiquette(L, s, c, fl, t = 22) {
+  const T = t * F, hw = s.length * T * .25 + 5, hh = T * .55 + 3; let best = null;
+  for (const [x, y, m] of L) { let p = m; if (x - hw < 4 || x + hw > W - 4) p += 40; if (y - hh < 6 || y + hh > H - 4) p += 40;
+    for (const [a, b, q] of OBS) if (Math.abs(a - x) < hw + 4 && Math.abs(b - y) < hh + 3) p += q;
+    if (!best || p < best[0]) best = [p, x, y]; }
+  return texte(best[1], best[2], s, c, fl, t);
+}
+/* nom d'une flèche, d'un côté ou de l'autre ; loin : point dont on s'écarte de préférence */
+function nomme(P, Q, s, c, o = {}) {
+  const x1 = px(P.x), y1 = py(P.y), x2 = px(Q.x), y2 = py(Q.y), l = Math.hypot(x2 - x1, y2 - y1) || 1, nx = (y2 - y1) / l, ny = -(x2 - x1) / l, t = o.t || 22, L = [];
+  const hw = s.length * t * F * .25, base = 7 + (o.ep || 0) / 2 + Math.abs(nx) * hw + Math.abs(ny) * t * F * .6 + 5;
+  for (const k of [.5, .4, .6, .3, .7, .2, .8]) for (const c0 of [1, -1]) for (const d of [base, base * 1.35, base * 1.8]) {
+    const x = x1 + (x2 - x1) * k + nx * d * c0, y = y1 + (y2 - y1) * k + ny * d * c0; let m = Math.abs(k - .5) * 6 + (d - base) * .12;
+    if (o.loin) { const v = (px(o.loin.x) - (x1 + x2) / 2) * nx + (py(o.loin.y) - (y1 + y2) / 2) * ny; if (v * c0 > 0) m += 5; }
+    L.push([x, y, m]); }
+  etiquette(L, s, c, !o.nombre, t);
+}
+/* nom d'un point */
+function nommePoint(P, s, c = ENC, t = 22, fl = false) {
+  const L = [], hw = s.length * t * F * .23; for (let a = 0; a < 16; a++) for (const d of [27, 33, 41, 50].map(z => etroit ? z * 1.3 : z)) { const q = a * Math.PI / 8, x = Math.cos(q), y = Math.sin(q); L.push([px(P.x) + x * (d + hw * .8), py(P.y) - y * d, d * .1 + (a % 4 ? 0 : 1)]); }
+  etiquette(L, s, c, fl, t);
+}
+/* vrai si un trait passe dans la case d'une graduation */
+const couvert = (x, y, a, b) => OBS.some(([u, v, q]) => q >= 2 && Math.abs(u - x) < a && Math.abs(v - y) < b);
+const lieu = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return { x: (q.x - OX) / U, y: (OY - q.y) / U }; };
+/* glisser : maj(position, déplacement depuis la prise) ; dep() mémorise l'état au départ */
+function saisir(node, maj, dep) {
+  node.classList.add("poignee");
+  node.addEventListener("pointerdown", e => {
+    e.preventDefault(); const p0 = lieu(e), etat = dep && dep(); try { svg.setPointerCapture(e.pointerId); } catch {}
+    const bouge = ev => { const p = lieu(ev); maj(p, { x: p.x - p0.x, y: p.y - p0.y }, etat); dessin(); };
+    const fin = () => { for (const [t, f] of [["pointermove", bouge], ["pointerup", fin], ["pointercancel", fin]]) window.removeEventListener(t, f); };
+    window.addEventListener("pointermove", bouge); window.addEventListener("pointerup", fin); window.addEventListener("pointercancel", fin);
+  });
+}
+const pastille = (P, c, maj) => { add("circle", { cx: px(P.x), cy: py(P.y), r: etroit ? 23 : 18, fill: c, opacity: .2 }); saisir(add("circle", { cx: px(P.x), cy: py(P.y), r: etroit ? 36 : 24, fill: "transparent" }), maj); };
+const prise = (P, Q, maj, dep) => saisir(add("line", { x1: px(P.x), y1: py(P.y), x2: px(Q.x), y2: py(Q.y), stroke: "transparent", "stroke-width": etroit ? 60 : 36, "stroke-linecap": "round" }), maj, dep);
+const point = (P, c = ENC) => add("circle", { cx: px(P.x), cy: py(P.y), r: etroit ? 6.5 : 5, fill: c });
+const bouton = (txt, f, o = {}) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = txt; b.disabled = !!o.off; if (o.fort) b.className = "fort"; b.onclick = f; $("cmd").appendChild(b); };
+/* escalier d'un vecteur : horizontal en bleu, vertical en rouge ; un vecteur horizontal ou vertical reste visible dessous */
+const epais = (dx, dy) => dx && dy ? 5.5 : 14;
+/* adapte la page quand on tourne le téléphone ou qu'on change la taille de la fenêtre */
+const suivre = init => { let avant = largeur() < 560; window.addEventListener("resize", () => { const e = largeur() < 560; if (e !== avant) { avant = e; init(); } dessin(); }); document.fonts?.ready.then(() => dessin()); };
 
-  function dessin() {
-    svg.textContent = "";
-    for (let i = 0; i <= NX; i++) svg.appendChild(el("line", { x1: px(i), y1: py(0), x2: px(i), y2: py(NY), stroke: "var(--grille)" }));
-    for (let j = 0; j <= NY; j++) svg.appendChild(el("line", { x1: px(0), y1: py(j), x2: px(NX), y2: py(j), stroke: "var(--grille)" }));
-    // droite de direction de u passant par B
-    const L = Math.hypot(u.dx, u.dy), ex = u.dx / L, ey = u.dy / L;
-    svg.appendChild(el("line", { x1: px(B.x - ex * 30), y1: py(B.y - ey * 30), x2: px(B.x + ex * 30), y2: py(B.y + ey * 30), stroke: "var(--discret)", "stroke-width": 1.2, "stroke-dasharray": "5 6", opacity: 0.7 }));
-    svg.appendChild(el("rect", { x: px(0), y: py(NY), width: px(NX) - px(0), height: py(0) - py(NY), fill: "none", stroke: "var(--filet)" }));
-    // u
-    fleche(px(A.x), py(A.y), px(A.x + u.dx), py(A.y + u.dy), "var(--u)", 4);
-    nomVec(px(A.x + u.dx / 2) - 18 * ey, py(A.y + u.dy / 2) - 18 * ex + 8, "u", "var(--u)");
-    const hu = el("circle", { cx: px(A.x + u.dx), cy: py(A.y + u.dy), r: 12, fill: "var(--u)", opacity: 0.25, class: "poignee" });
-    svg.appendChild(hu);
-    glisse(hu, p => {
-      const nx = Math.round((p.x - OX) / U), ny = Math.round(NY - (p.y - OY) / U);
-      const dx = nx - A.x, dy = ny - A.y;
-      if ((dx || dy) && Math.abs(dx) <= 4 && Math.abs(dy) <= 3 && nx >= 0 && nx <= NX && ny >= 0 && ny <= NY) {
-        u = { dx, dy };
-        const dedans = kk => { const fx = B.x + kk * u.dx, fy = B.y + kk * u.dy; return fx >= 0 && fx <= NX && fy >= 0 && fy <= NY; };
-        while (!dedans(k)) k = Math.sign(k) * (Math.abs(k) - 0.5);   // k u reste dans le quadrillage
-      }
-    });
-    // k u
-    const c = k > 0 ? "var(--pos)" : "var(--neg)";
-    const tx = B.x + k * u.dx, ty = B.y + k * u.dy;
-    fleche(px(B.x), py(B.y), px(tx), py(ty), c, 4);
-    svg.appendChild(el("circle", { cx: px(B.x), cy: py(B.y), r: 3.5, fill: "var(--encre)" }));
-    if (k !== 0) nomVec(px(B.x + k * u.dx / 2) - 22 * ey, py(B.y + k * u.dy / 2) - 22 * ex + 8, "u", c, (k === 1 ? "" : k === -1 ? "−" : nb(k)));
-    const hk = el("circle", { cx: px(tx), cy: py(ty), r: 13, fill: c, opacity: 0.3, class: "poignee" });
-    svg.appendChild(hk);
-    glisse(hk, p => {
-      const qx = (p.x - OX) / U - B.x, qy = (NY - (p.y - OY) / U) - B.y;
-      let kk = (qx * u.dx + qy * u.dy) / (u.dx * u.dx + u.dy * u.dy);
-      kk = Math.max(-3, Math.min(3, Math.round(kk * 2) / 2));
-      const fx = B.x + kk * u.dx, fy = B.y + kk * u.dy;
-      if (fx >= 0 && fx <= NX && fy >= 0 && fy <= NY) k = kk;
-    });
-    const ku = `<span class="k">${k === 1 ? "" : k === -1 ? "−" : nb(k)}</span><span class="vec ${k > 0 ? "pos" : "neg"}">u</span>`;
-    let msg;
-    if (k === 0) msg = `<span class="k">k = 0</span> : 0<span class="vec u">u</span> est le vecteur nul.`;
-    else if (k > 0) msg = `<span class="k">k = ${nb(k)}</span> : ${ku} a la <b>même direction</b> et le <b>même sens</b> que <span class="vec u">u</span>, et une norme ${k === 1 ? "égale" : nb(k) + " fois celle de <span class=\"vec u\">u</span>"}.`;
-    else msg = `<span class="k">k = ${nb(k)}</span> : ${ku} a la <b>même direction</b> que <span class="vec u">u</span>, le <b>sens contraire</b>, et une norme ${k === -1 ? "égale" : nb(-k) + " fois celle de <span class=\"vec u\">u</span>"}.`;
-    $("constat").innerHTML = msg;
-  }
-
-  function point(evt) { const r = svg.getBoundingClientRect(); return { x: (evt.clientX - r.left) * 900 / r.width, y: (evt.clientY - r.top) * 560 / r.height }; }
-  function glisse(node, maj) {
-    node.addEventListener("pointerdown", e => {
-      e.preventDefault();
-      const bouge = ev => { maj(point(ev)); dessin(); };
-      const fin = () => { window.removeEventListener("pointermove", bouge); window.removeEventListener("pointerup", fin); };
-      window.addEventListener("pointermove", bouge); window.addEventListener("pointerup", fin);
-    });
-  }
-  dessin();
-})();
+/* ---------- cette page ---------- */
+let A, B, u, k;
+function init() { const e = largeur() < 560; A = e ? { x: -4, y: 3 } : { x: -7, y: 2 }; B = e ? { x: -1, y: -2 } : { x: 1, y: -1 }; u = { x: 2, y: 1 }; k = 2; }
+const fin = q => ({ x: B.x + q * u.x, y: B.y + q * u.y });
+function dessin() {
+  cadre(); grille(); const L = Math.hypot(u.x, u.y), T = fin(k), ku = k === 1 ? "u" : k === -1 ? "−u" : nb(k) + "u";
+  trait({ x: B.x - u.x / L * 40, y: B.y - u.y / L * 40 }, { x: B.x + u.x / L * 40, y: B.y + u.y / L * 40 }, GRIS, 1.6, "5 7", 1);
+  fleche(A, plus(A, u), UN, 5); point(A, UN);
+  if (k) fleche(B, T, DEUX, 5.5); point(B, k ? DEUX : ENC);
+  nomme(A, plus(A, u), "u", UN, { t: 25 }); OBS.push(...Array.from({ length: 12 }, (_, i) => [px(T.x) + 20 * Math.cos(i * .52), py(T.y) + 20 * Math.sin(i * .52), 1]));
+  if (k) nomme(B, T, ku, DEUX, { t: 25 }); else nommePoint(B, "0u", DEUX, 25, true);
+  pastille(plus(A, u), UN, p => { const N = au(p), d = { x: N.x - A.x, y: N.y - A.y }; if ((d.x || d.y) && Math.abs(d.x) <= 4 && Math.abs(d.y) <= 3 && dans(N)) { u = d; while (!dans(fin(k))) k = Math.sign(k) * (Math.abs(k) - .5); } });
+  pastille(T, DEUX, p => { const q = borne(Math.round(((p.x - B.x) * u.x + (p.y - B.y) * u.y) / (L * L) * 2) / 2, -3, 3); if (dans(fin(q))) k = q; });
+  const K = `<span class="nc deux">${k === 1 ? "" : k === -1 ? "−" : nb(k)}${V("u")}</span>`, uu = V("u", "un"), n = Math.abs(k), norme = n === 1 ? "la même norme" : `une norme égale à ${nb(n)} fois celle de ${uu}`;
+  $("constat").innerHTML = `<span class="nc"><i>k</i> = <b>${nb(k)}</b></span><span class="lg">` + (!k ? `0${uu} est le vecteur nul : <span class="nc">0${uu} = ${V("0")}</span>.`
+    : k === 1 ? `1${uu} = ${uu} : même direction, même sens, même norme.`
+    : k > 0 ? `${K} et ${uu} ont la même direction et le <b>même sens</b> ; ${K} a ${norme}.`
+    : `${K} et ${uu} ont la même direction, mais des <b>sens contraires</b> ; ${K} a ${norme}.`) + "</span>";
+}
+init(); dessin(); suivre(init);
+}
 </script>
 
 <!-- plein-ecran : bouton commun à toutes les pages interactives -->
@@ -154,8 +202,14 @@ body.plein-ecran .constat { font-size: clamp(20px, 2.6vw, 30px); }
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("plein-ecran")) etat(false); });
   window.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("plein-ecran")) etat(false); });
   if (document.querySelectorAll(".page svg:not(.mini), .page canvas").length > 1) document.body.classList.add("plein-multi");
-  etat(location.hash === "#plein");
+  etat(false);
 })();
 </script>
 
+<style>
+/* en plein écran, la figure prend toute la hauteur restante */
+body.plein-ecran .page #g { max-height: max(260px, calc(100vh - var(--plein))) !important; }
+body.plein-ecran .constat { font-size: clamp(18px, 1.9vw, 26px) !important; }
+@media (max-width: 600px) { #g, body.plein-ecran .page #g { max-height: none !important; } .page { gap: 10px; } .cmd input { width: 90px; } }
+</style>
 </body></html>

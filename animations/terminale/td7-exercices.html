@@ -93,7 +93,7 @@ input[type="range"] { width: 100%; accent-color: var(--bleu); }
       ["w", "wₙ = 1/n³ − (2 − n²)", n => 1 / P(n, 3) - (2 - n * n), 1, "+∞"],
       ["u", "uₙ = 5(−2n² + 4)", n => 5 * (-2 * n * n + 4), 1, "−∞"],
       ["w", "wₙ = (5n − 1)(4 − 2n)", n => (5 * n - 1) * (4 - 2 * n), 1, "−∞"],
-      ["u", "uₙ = (5 + 2n)/3", n => (5 + 2 * n) / 3, 1, "+∞"],
+      ["u", "uₙ = (5 + 2/n)/(3 − 1/n²)", n => (5 + 2 / n) / (3 - 1 / (n * n)), 1, "5/3"],
       ["w", "wₙ = 3 + (1 − 1/n)/(2 + √n)", n => 3 + (1 - 1 / n) / (2 + S(n)), 1, 3],
       ["u", "uₙ = n² + ln(n)", n => n * n + L(n), 1, "+∞"],
       ["v", "vₙ = −n⁴ + n² + 3", n => -P(n, 4) + n * n + 3, 1, "−∞"],
@@ -101,58 +101,54 @@ input[type="range"] { width: 100%; accent-color: var(--bleu); }
       ["v", "vₙ = n/4 + n²(−n + 5)", n => n / 4 + n * n * (-n + 5), 1, "−∞"],
       ["z", "zₙ = (1 − 1/n)(2 + 1/n²)(4 − 1/n³)", n => (1 - 1 / n) * (2 + 1 / (n * n)) * (4 - 1 / P(n, 3)), 1, 8],
       ["v", "vₙ = (−n² + 3)/(2n + 8)", n => (-n * n + 3) / (2 * n + 8), 1, "−∞"],
-      ["z", "zₙ = (n² + 1)/(1 − n²)  (n ≥ 2)", n => (n * n + 1) / (1 - n * n), 2, -1],
+      ["z", "zₙ = (−2 + 1/n)/(1/n²)", n => (-2 + 1 / n) * n * n, 1, "−∞"],
       ["v", "vₙ = 3 − 2/ln(n)  (n ≥ 2)", n => 3 - 2 / L(n), 2, 3]] },
     5: { titre: "Exercice 5", suites: [
-      ["u", "uₙ = 5n² − 3n + 10", n => 5 * n * n - 3 * n + 10, 1, "+∞"],
-      ["v", "vₙ = (4n² + 3n + 1)/(13n + 10)", n => (4 * n * n + 3 * n + 1) / (13 * n + 10), 1, "+∞"],
-      ["w", "wₙ = 3n²/(n³ + 10)", n => 3 * n * n / (P(n, 3) + 10), 1, 0],
-      ["z", "zₙ = (1/√n)(−n − √n)", n => (-n - S(n)) / S(n), 1, "−∞"],
-      ["a", "aₙ = √(3n + 1)/(3 + √n)", n => S(3 * n + 1) / (3 + S(n)), 1, "√3"],
-      ["b", "bₙ = √(n + 1) − √n", n => S(n + 1) - S(n), 1, 0],
-      ["c", "cₙ = (2n² − 5n)/(3n² + 1)", n => (2 * n * n - 5 * n) / (3 * n * n + 1), 1, "2/3"],
-      ["d", "dₙ = −4n³ + n² − 7", n => -4 * P(n, 3) + n * n - 7, 1, "−∞"],
-      ["e", "eₙ = (n + 1)/(n² − 3)  (n ≥ 2)", n => (n + 1) / (n * n - 3), 2, 0],
-      ["f", "fₙ = (1 − n³)/(2n + 5)", n => (1 - P(n, 3)) / (2 * n + 5), 1, "−∞"],
-      ["g", "gₙ = n − √n", n => n - S(n), 1, "+∞"],
-      ["h", "hₙ = √(n² + n) − n", n => S(n * n + n) - n, 1, "1/2"]] },
-    6: { titre: "Exercice 6", suites: [
       ["u", "uₙ = 7n² − 4n + 1", n => 7 * n * n - 4 * n + 1, 1, "+∞"],
-      ["v", "vₙ = (5n + 2)/(n² + 1)", n => (5 * n + 2) / (n * n + 1), 1, 0],
+      ["v", "vₙ = −3n³ + 5n", n => -3 * P(n, 3) + 5 * n, 1, "−∞"],
+      ["w", "wₙ = (4n² + 3n + 1)/(13n + 10)", n => (4 * n * n + 3 * n + 1) / (13 * n + 10), 1, "+∞"],
+      ["z", "zₙ = (2n − 5)/(n + 1)", n => (2 * n - 5) / (n + 1), 1, 2],
+      ["a", "aₙ = (5n + 2)/(n² + 1)", n => (5 * n + 2) / (n * n + 1), 1, 0],
+      ["b", "bₙ = (n − 1)/√n", n => (n - 1) / S(n), 1, "+∞"]] },
+    6: { titre: "Exercice 6", suites: [
+      ["u", "uₙ = −4n³ + n² − 7", n => -4 * P(n, 3) + n * n - 7, 1, "−∞"],
+      ["v", "vₙ = 3n²/(n³ + 10)", n => 3 * n * n / (P(n, 3) + 10), 1, 0],
       ["w", "wₙ = (3 + 1/n)(n² + 1)", n => (3 + 1 / n) * (n * n + 1), 1, "+∞"],
-      ["x", "xₙ = √(4n + 1)/n", n => S(4 * n + 1) / n, 1, 0],
-      ["y", "yₙ = (2n − 5)/(n + 1)", n => (2 * n - 5) / (n + 1), 1, 2],
-      ["z", "zₙ = −3/(√n + 2)", n => -3 / (S(n) + 2), 1, 0],
-      ["a", "aₙ = −3n³ + 5n", n => -3 * P(n, 3) + 5 * n, 1, "−∞"],
-      ["b", "bₙ = (2 + 1/n)/(1/n²)", n => (2 + 1 / n) * n * n, 1, "+∞"],
-      ["c", "cₙ = 2 − 1/√n + ln(n)", n => 2 - 1 / S(n) + L(n), 1, "+∞"],
-      ["d", "dₙ = n²/(n² + 1)", n => n * n / (n * n + 1), 1, 1],
-      ["e", "eₙ = (n − 1)/√n", n => (n - 1) / S(n), 1, "+∞"],
+      ["z", "zₙ = (2n² − 5n)/(3n² + 1)", n => (2 * n * n - 5 * n) / (3 * n * n + 1), 1, "2/3"],
+      ["a", "aₙ = −3/(√n + 2)", n => -3 / (S(n) + 2), 1, 0],
+      ["b", "bₙ = (1/√n)(−n − √n)", n => (-n - S(n)) / S(n), 1, "−∞"],
+      ["c", "cₙ = n − √n", n => n - S(n), 1, "+∞"],
+      ["d", "dₙ = 4/ln(n) − n²  (n ≥ 2)", n => 4 / L(n) - n * n, 2, "−∞"],
+      ["e", "eₙ = (1 − n³)/(2n + 5)", n => (1 - P(n, 3)) / (2 * n + 5), 1, "−∞"],
       ["f", "fₙ = (1 − n)(√n + 3)", n => (1 - n) * (S(n) + 3), 1, "−∞"],
-      ["g", "gₙ = 4/ln(n) − n²  (n ≥ 2)", n => 4 / L(n) - n * n, 2, "−∞"],
-      ["h", "hₙ = (3n + 1)/n", n => (3 * n + 1) / n, 1, 3],
-      ["k", "kₙ = √n (1/n − 5)", n => S(n) * (1 / n - 5), 1, "−∞"]] },
-    12: { titre: "Exercice 12 (comparaison)", suites: [
+      ["g", "gₙ = (n + 1)/(n² − 3)  (n ≥ 2)", n => (n + 1) / (n * n - 3), 2, 0],
+      ["h", "hₙ = √n (1/n − 5)", n => S(n) * (1 / n - 5), 1, "−∞"]] },
+    7: { titre: "Exercice 7", suites: [
+      ["u", "uₙ = √(4n + 1)/n", n => S(4 * n + 1) / n, 1, 0],
+      ["v", "vₙ = √(3n + 1)/(3 + √n)", n => S(3 * n + 1) / (3 + S(n)), 1, "√3"],
+      ["w", "wₙ = √(n + 1) − √n", n => S(n + 1) - S(n), 1, 0],
+      ["z", "zₙ = √(n² + n) − n", n => S(n * n + n) - n, 1, "1/2"]] },
+    8: { titre: "Exercice 8 (comparaison)", suites: [
       ["u", "uₙ = (−1)ⁿ + n²", n => alt(n) + n * n, 1, "+∞", [n => n * n - 1]],
       ["v", "vₙ = −2n² + (−1)ⁿ", n => -2 * n * n + alt(n), 1, "−∞", [n => -2 * n * n + 1]],
       ["w", "wₙ = n² − 5 × (−1)ⁿ", n => n * n - 5 * alt(n), 1, "+∞", [n => n * n - 5]],
       ["z", "zₙ = 5n + 3 − cos(n)", n => 5 * n + 3 - C(n), 1, "+∞", [n => 5 * n + 2]],
       ["a", "aₙ = ln(n) + (−1)ⁿ", n => L(n) + alt(n), 1, "+∞", [n => L(n) - 1]],
       ["b", "bₙ = −√n + sin(n)", n => -S(n) + Sn(n), 1, "−∞", [n => -S(n) + 1]]] },
-    17: { titre: "Exercice 17 (gendarmes)", suites: [
+    12: { titre: "Exercice 12 (gendarmes)", suites: [
       ["u", "uₙ = cos(n)/n²", n => C(n) / (n * n), 1, 0, [n => -1 / (n * n), n => 1 / (n * n)]],
       ["v", "vₙ = (−1)ⁿ/n", n => alt(n) / n, 1, 0, [n => -1 / n, n => 1 / n]],
       ["w", "wₙ = sin(n² + 1)/√(n − 2)  (n ≥ 3)", n => Sn(n * n + 1) / S(n - 2), 3, 0, [n => -1 / S(n - 2), n => 1 / S(n - 2)]],
       ["z", "zₙ = 1 + cos(3n)/n", n => 1 + C(3 * n) / n, 1, 1, [n => 1 - 1 / n, n => 1 + 1 / n]],
       ["a", "aₙ = cos(n)/ln(n)  (n ≥ 2)", n => C(n) / L(n), 2, 0, [n => -1 / L(n), n => 1 / L(n)]],
       ["b", "bₙ = 2 + sin(n)/(n + 1)", n => 2 + Sn(n) / (n + 1), 1, 2, [n => 2 - 1 / (n + 1), n => 2 + 1 / (n + 1)]]] },
-    18: { titre: "Exercice 18 (gendarmes)", suites: [
+    13: { titre: "Exercice 13 (gendarmes)", suites: [
       ["u", "uₙ = (3n² + n cos(n))/(n² + 1)", n => (3 * n * n + n * C(n)) / (n * n + 1), 1, 3, [n => (3 * n * n - n) / (n * n + 1), n => (3 * n * n + n) / (n * n + 1)]],
-      ["v", "vₙ = (2ⁿ + (−1)ⁿ)/3ⁿ", n => (P(2, n) + alt(n)) / P(3, n), 1, 0, [n => (P(2, n) - 1) / P(3, n), n => (P(2, n) + 1) / P(3, n)]],
+      ["v", "vₙ = (√n + (−1)ⁿ)/n", n => (S(n) + alt(n)) / n, 1, 0, [n => (S(n) - 1) / n, n => (S(n) + 1) / n]],
       ["w", "wₙ = (5n − cos(n²))/(2n + 3)", n => (5 * n - C(n * n)) / (2 * n + 3), 1, "5/2", [n => (5 * n - 1) / (2 * n + 3), n => (5 * n + 1) / (2 * n + 3)]],
       ["z", "zₙ = (n + (−1)ⁿ)/(n + √n)", n => (n + alt(n)) / (n + S(n)), 1, 1, [n => (n - 1) / (n + S(n)), n => (n + 1) / (n + S(n))]]] }
   };
-  const VAL = { "√3": Math.sqrt(3), "2/3": 2 / 3, "1/2": 0.5, "5/2": 2.5 };
+  const VAL = { "5/3": 5 / 3, "√3": Math.sqrt(3), "2/3": 2 / 3, "1/2": 0.5, "5/2": 2.5 };
 
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.getElementById("fig"), onglets = document.getElementById("onglets"), suites = document.getElementById("suites");
@@ -226,7 +222,7 @@ input[type="range"] { width: 100%; accent-color: var(--bleu); }
     onglets.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ex == e));
     suites.textContent = "";
     EX[e].suites.forEach((s, i) => {
-      const b = document.createElement("button"); b.type = "button"; b.textContent = (i + 1) + ". " + s[0] + "ₙ";
+      const b = document.createElement("button"); b.type = "button"; b.textContent = String.fromCharCode(97 + i) + ") " + s[0] + "ₙ";
       b.title = s[1]; b.setAttribute("aria-pressed", i === 0);
       b.addEventListener("click", () => { idx = i; suites.querySelectorAll("button").forEach((x, j) => x.setAttribute("aria-pressed", j === i)); relancer(); });
       suites.appendChild(b);
