@@ -9,25 +9,26 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* Mise en page : trois graphiques empilés et alignés (f, f', f'') avec un curseur vertical commun ; une ligne de constat.
-   Couleurs du corrigé du cours 6 : convexe en vert, concave en rouge, point d'inflexion en orange. */
+   Couleurs : convexe en bleu, concave en orange, point d'inflexion en violet ; courbes à l'encre.
+   Le cadre a la largeur réelle de la figure (écritures lisibles sur un téléphone) et les trois graphiques tiennent sur un écran. */
 :root {
   --papier: #f7f8fa; --carte: #ffffff; --encre: #1b1f24; --discret: #5d6672; --filet: #d9dee5; --grille: #e7eaef;
-  --courbe: #1f5fbf; --convexe: #2e7d32; --concave: #c62828; --inflexion: #d35400;
-  --convexe-fond: rgba(46, 125, 50, 0.24); --concave-fond: rgba(214, 48, 48, 0.17);
+  --courbe: #1b1f24; --convexe: #1a56db; --concave: #d96200; --inflexion: #8a2be2;
+  --convexe-fond: rgba(26, 86, 219, 0.22); --concave-fond: rgba(240, 120, 0, 0.28);
   --math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
   --ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --papier: #14171c; --carte: #1c2027; --encre: #e8ebf0; --discret: #9aa4b1; --filet: #313844; --grille: #252b34;
-    --courbe: #6fa3f0; --convexe: #6fcf7a; --concave: #f07a7a; --inflexion: #f0a35e;
-    --convexe-fond: rgba(111, 207, 122, 0.22); --concave-fond: rgba(240, 122, 122, 0.2); color-scheme: dark;
+    --courbe: #e8ebf0; --convexe: #6fa3f0; --concave: #ffa64d; --inflexion: #c99bff;
+    --convexe-fond: rgba(111, 163, 240, 0.3); --concave-fond: rgba(255, 166, 77, 0.3); color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --papier: #14171c; --carte: #1c2027; --encre: #e8ebf0; --discret: #9aa4b1; --filet: #313844; --grille: #252b34;
-  --courbe: #6fa3f0; --convexe: #6fcf7a; --concave: #f07a7a; --inflexion: #f0a35e;
-  --convexe-fond: rgba(111, 207, 122, 0.22); --concave-fond: rgba(240, 122, 122, 0.2); color-scheme: dark;
+  --courbe: #e8ebf0; --convexe: #6fa3f0; --concave: #ffa64d; --inflexion: #c99bff;
+  --convexe-fond: rgba(111, 163, 240, 0.3); --concave-fond: rgba(255, 166, 77, 0.3); color-scheme: dark;
 }
 * { box-sizing: border-box; }
 body { background: var(--papier); color: var(--encre); font-family: var(--ui); font-size: 15px; line-height: 1.5; }
@@ -67,7 +68,7 @@ details p { color: var(--discret); margin: 8px 0; }
 
   <details>
     <summary>Pour aller plus loin</summary>
-    <p>Les bandes vertes et rouges sont les mêmes sur les trois graphiques : elles se lisent indifféremment sur la courbe de <span class="m">f</span> (position par rapport aux tangentes), sur celle de <span class="m">f′</span> (sens de variation) ou sur celle de <span class="m">f″</span> (signe).</p>
+    <p>Les bandes bleues et orange sont les mêmes sur les trois graphiques : elles se lisent indifféremment sur la courbe de <span class="m">f</span> (position par rapport aux tangentes), sur celle de <span class="m">f′</span> (sens de variation) ou sur celle de <span class="m">f″</span> (signe).</p>
     <p>Un point d'inflexion apparaît là où <span class="m">f″</span> s'annule <strong>en changeant de signe</strong> : c'est aussi un extremum de <span class="m">f′</span>.</p>
   </details>
 </div>
@@ -85,7 +86,12 @@ details p { color: var(--discret); margin: 8px 0; }
     { v: "x", f: x => x ** 3 - 3 * x, d1: x => 3 * x * x - 3, d2: x => 6 * x, x: [-2.2, 2.2] },
   ];
   let fn = F[0], xc = -3;
-  const G = 70, D = 870, PANNEAUX = [{ h: 20, b: 300, nom: "f" }, { h: 330, b: 520, nom: "f′" }, { h: 550, b: 740, nom: "f″" }];
+  let G = 44, D = 870;
+  const PANNEAUX = [{ h: 22, b: 190, nom: "f" }, { h: 220, b: 336, nom: "f′" }, { h: 366, b: 482, nom: "f″" }];
+  function cadre() {
+    const W = Math.round(Math.max(320, Math.min(950, g.clientWidth || 900)));
+    G = W < 600 ? 32 : 44; D = W - 8; g.setAttribute("viewBox", `0 0 ${W} 506`);
+  }
   const sx = x => G + (x - fn.x[0]) / (fn.x[1] - fn.x[0]) * (D - G);
   const ix = px => fn.x[0] + (px - G) / (D - G) * (fn.x[1] - fn.x[0]);
   const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
@@ -101,7 +107,7 @@ details p { color: var(--discret); margin: 8px 0; }
     return r;
   }
   function dessiner() {
-    g.textContent = "";
+    cadre(); g.textContent = "";
     const fonctions = [fn.f, fn.d1, fn.d2];
     const infl = zeros(fn.d2);
     const bornes = [fn.x[0], ...infl, fn.x[1]];
@@ -115,19 +121,19 @@ details p { color: var(--discret); margin: 8px 0; }
       for (let i = 0; i < bornes.length - 1; i++) {
         const mil = (bornes[i] + bornes[i + 1]) / 2, conv = fn.d2(mil) > 0;
         g.appendChild(el("rect", { x: sx(bornes[i]), y: P.h, width: sx(bornes[i + 1]) - sx(bornes[i]), height: P.b - P.h, fill: conv ? "var(--convexe-fond)" : "var(--concave-fond)" }));
-        if (k === 0) g.appendChild(el("text", { x: (sx(bornes[i]) + sx(bornes[i + 1])) / 2, y: P.h + 22, "text-anchor": "middle", "font-size": 15, "font-family": "var(--ui)", fill: conv ? "var(--convexe)" : "var(--concave)" }, conv ? "convexe" : "concave"));
-        if (k === 1) g.appendChild(el("text", { x: (sx(bornes[i]) + sx(bornes[i + 1])) / 2, y: P.h + 22, "text-anchor": "middle", "font-size": 14, "font-family": "var(--ui)", fill: conv ? "var(--convexe)" : "var(--concave)" }, conv ? "f′ croissante" : "f′ décroissante"));
-        if (k === 2) g.appendChild(el("text", { x: (sx(bornes[i]) + sx(bornes[i + 1])) / 2, y: P.h + 22, "text-anchor": "middle", "font-size": 14, "font-family": "var(--ui)", fill: conv ? "var(--convexe)" : "var(--concave)" }, conv ? "f″ > 0" : "f″ < 0"));
+        if (k === 0) g.appendChild(el("text", { x: (sx(bornes[i]) + sx(bornes[i + 1])) / 2, y: P.h - 7, "text-anchor": "middle", "font-size": 14, "font-weight": 600, "font-family": "var(--ui)", fill: conv ? "var(--convexe)" : "var(--concave)" }, conv ? "convexe" : "concave"));
+        if (k === 1) g.appendChild(el("text", { x: (sx(bornes[i]) + sx(bornes[i + 1])) / 2, y: P.h - 7, "text-anchor": "middle", "font-size": 14, "font-weight": 600, "font-family": "var(--ui)", fill: conv ? "var(--convexe)" : "var(--concave)" }, conv ? "f′ croissante" : "f′ décroissante"));
+        if (k === 2) g.appendChild(el("text", { x: (sx(bornes[i]) + sx(bornes[i + 1])) / 2, y: P.h - 7, "text-anchor": "middle", "font-size": 14, "font-weight": 600, "font-family": "var(--ui)", fill: conv ? "var(--convexe)" : "var(--concave)" }, conv ? "f″ > 0" : "f″ < 0"));
       }
       // axes
       for (let x = Math.ceil(fn.x[0]); x <= fn.x[1]; x++) g.appendChild(el("line", { x1: sx(x), x2: sx(x), y1: P.h, y2: P.b, stroke: "var(--grille)" }));
       if (y0 < 0 && y1 > 0) g.appendChild(el("line", { x1: G, x2: D, y1: sy(0), y2: sy(0), stroke: "var(--encre)", "stroke-width": 1.5 }));
       if (fn.x[0] < 0 && fn.x[1] > 0) g.appendChild(el("line", { x1: sx(0), x2: sx(0), y1: P.h, y2: P.b, stroke: "var(--encre)", "stroke-width": 1.5 }));
-      if (k === 2) for (let x = Math.ceil(fn.x[0]); x <= fn.x[1]; x++) if (x !== 0) g.appendChild(el("text", { x: sx(x), y: (y0 < 0 && y1 > 0 ? sy(0) : P.b) + 18, "text-anchor": "middle", "font-size": 14, "font-family": "var(--ui)", fill: "var(--discret)" }, String(x).replace("-", "−")));
+      if (k === 2) for (let x = Math.ceil(fn.x[0]); x <= fn.x[1]; x++) if (x !== 0) g.appendChild(el("text", { x: sx(x), y: P.b + 17, "text-anchor": "middle", "font-size": 14, "font-family": "var(--ui)", fill: "var(--discret)" }, String(x).replace("-", "−")));
       const clip = "cl" + k;
       g.appendChild(el("clipPath", { id: clip })).appendChild(el("rect", { x: G, y: P.h, width: D - G, height: P.b - P.h }));
       g.appendChild(el("path", { d: "M" + pas(fn.x[0], fn.x[1], 400).map(x => sx(x).toFixed(1) + "," + Math.max(P.h - 400, Math.min(P.b + 400, sy(h(x)))).toFixed(1)).join("L"), fill: "none", stroke: "var(--courbe)", "stroke-width": 3.5, "clip-path": "url(#" + clip + ")" }));
-      g.appendChild(el("text", { x: 14, y: (P.h + P.b) / 2, "font-size": 24, "font-style": "italic", "font-family": "var(--math)", fill: "var(--courbe)" }, P.nom));
+      g.appendChild(el("text", { x: 6, y: (P.h + P.b) / 2 + 7, "font-size": 24, "font-style": "italic", "font-family": "var(--math)", fill: "var(--courbe)" }, P.nom));
       g.appendChild(el("rect", { x: G, y: P.h, width: D - G, height: P.b - P.h, fill: "none", stroke: "var(--filet)" }));
       // points d'inflexion
       infl.forEach(xi => {
@@ -140,7 +146,7 @@ details p { color: var(--discret); margin: 8px 0; }
       if (sy(h(xc)) >= P.h - 2 && sy(h(xc)) <= P.b + 2) g.appendChild(el("circle", { cx: sx(xc), cy: sy(h(xc)), r: 7, fill: conv ? "var(--convexe)" : "var(--concave)", stroke: "var(--carte)", "stroke-width": 2 }));
       if (k === 0) { // tangente au point du curseur
         const p = fn.d1(xc), L = (fn.x[1] - fn.x[0]) * 0.18;
-        g.appendChild(el("line", { x1: sx(xc - L), y1: sy(fn.f(xc) - p * L), x2: sx(xc + L), y2: sy(fn.f(xc) + p * L), stroke: conv ? "var(--convexe)" : "var(--concave)", "stroke-width": 2, "stroke-dasharray": "8 5" }));
+        g.appendChild(el("line", { x1: sx(xc - L), y1: sy(fn.f(xc) - p * L), x2: sx(xc + L), y2: sy(fn.f(xc) + p * L), stroke: conv ? "var(--convexe)" : "var(--concave)", "stroke-width": 2, "stroke-dasharray": "8 5", "clip-path": "url(#cl0)" }));
       }
     });
     const v = fn.v, d2 = fn.d2(xc), proche = infl.find(xi => Math.abs(xi - xc) < (fn.x[1] - fn.x[0]) * 0.012);
@@ -169,6 +175,7 @@ details p { color: var(--discret); margin: 8px 0; }
   $("choix").addEventListener("change", e => { fn = F[+e.target.value]; xc = fn.x[0] + (fn.x[1] - fn.x[0]) * 0.3; dessiner(); });
   xc = fn.x[0] + (fn.x[1] - fn.x[0]) * 0.3;
   dessiner();
+  window.addEventListener("resize", dessiner);
 })();
 </script>
 

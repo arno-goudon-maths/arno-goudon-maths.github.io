@@ -107,7 +107,7 @@ function texte(x, y, s, c = ENC, fl = false, t = 22) {
   if (fl) for (const m of s.matchAll(VECT)) { pose(s.slice(i, m.index)); pose(SP[m[0]] || m[0], true); T.push([m.index, m.index + m[0].length - 1]); i = m.index + m[0].length; }
   pose(s.slice(i)); const h = y - t * (/[A-ZT]/.test(s) ? .55 : .42);
   for (const [a, b] of T) { let u = e.getStartPositionOfChar(a).x, v = e.getEndPositionOfChar(b).x; const m = (u + v) / 2 + t * .05, l = Math.max(t * .3, (v - u) / 2);
-    add("path", { d: `M${m - l},${h} H${m + l}`, stroke: c, "stroke-width": 1.5 * F }); add("path", { d: `M${m + l + 4 * F},${h} l${-6.5 * F},${-3.4 * F} v${6.8 * F} z`, fill: c }); }
+    add("path", { d: `M${m - l},${h} H${m + l}`, stroke: c, "stroke-width": 1.5 * F }); add("path", { d: `M${m + l + 4 * F},${h} l${-6.5 * F},${-3.4 * F} v${6.8 * F} z`, fill: c }); for (let u = m - l; u <= m + l + 5; u += 4) OBS.push([u, h - 3 * F, 6]); }
   const w = e.getComputedTextLength() / 2; for (let u = -w; u <= w + 1; u += Math.max(4, w / 3)) for (const v of [-.55, -.2, .2]) OBS.push([x + u, y + v * t, 4]);
   return e;
 }

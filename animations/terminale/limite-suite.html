@@ -63,7 +63,7 @@ input[type="range"] { width: 100%; accent-color: var(--rouge); }
 .verdict.ok { color: var(--succes); }
 .verdict.ko { color: var(--rouge); }
 .verdict b { font-family: var(--math); font-weight: 600; }
-.definition { font-family: var(--math); font-size: 19px; text-align: center; color: var(--discret); overflow-x: auto; white-space: nowrap; }
+.definition { font-family: var(--math); font-size: 19px; text-align: center; color: var(--discret); line-height: 1.6; text-wrap: balance; }
 .definition .on { color: var(--encre); background: var(--jaune); border-radius: 5px; padding: 0 4px; }
 details { background: var(--carte); border: 1px solid var(--filet); border-radius: 10px; padding: 10px 16px; }
 summary { cursor: pointer; color: var(--discret); font-weight: 500; }
@@ -141,7 +141,13 @@ td.actif { background: var(--jaune); font-weight: 600; }
   const $ = id => document.getElementById(id);
   const svg = $("graphe");
   const NS = "http://www.w3.org/2000/svg";
-  const W = 1000, H = 500, G = 70, D = 24, HAUT = 26, BAS = 54;
+  let W = 1000, H = 480, G = 62, D = 24, etroit = false;   // le cadre a la largeur réelle de la figure : écritures lisibles sur un téléphone
+  const HAUT = 26, BAS = 54;
+  function cadre() {
+    W = Math.round(Math.max(320, Math.min(1000, svg.clientWidth || 1000))); etroit = W < 600;
+    H = etroit ? 380 : Math.round(Math.min(480, W * 0.5)); G = etroit ? 44 : 62;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  }
   const NVERIF = 100000;   // rang jusqu'auquel on vérifie « tous les termes à partir de N »
   const UI = "IBM Plex Sans, Segoe UI, system-ui, sans-serif", MATH = "STIX Two Text, Cambria Math, Times New Roman, serif";
 
@@ -236,7 +242,7 @@ td.actif { background: var(--jaune); font-weight: 600; }
   let nFinFixe = null;   // la fenêtre ne bouge pas pendant qu'on fait glisser N
 
   function dessiner(nmin) {
-    svg.replaceChildren();
+    cadre(); svg.replaceChildren();
     const s = suite(), finie = s.type === "finie";
     const e = eps(), A = seuil(), l = etat.l, N = etat.N, n0 = s.n0;
     const nFin = nFinFixe ?? Math.max(n0 + 20, Math.ceil(1.4 * Math.max(nmin ?? 30, N, 14)));
@@ -269,11 +275,11 @@ td.actif { background: var(--jaune); font-weight: 600; }
     el("line", { x1: G, x2: G, y1: yb, y2: HAUT - 8, stroke: "var(--encre)", "stroke-width": 1.5 });
     el("path", { d: `M ${G} ${HAUT - 12} l -4.5 9 h 9 z`, fill: "var(--encre)" });
     el("text", { x: G - 12, y: HAUT - 2, "text-anchor": "end", "font-size": 18, fill: "var(--encre)", "font-family": MATH, "font-style": "italic" }, "uₙ");
-    el("text", { x: W - D, y: y0 + 22, "text-anchor": "end", "font-size": 18, fill: "var(--encre)", "font-family": MATH, "font-style": "italic" }, "n");
-    const pn = Math.max(1, pasJoli(nFin - n0, 10));
+    el("text", { x: W - D, y: y0 < yb - 1 ? y0 - 9 : y0 + 22, "text-anchor": "end", "font-size": 18, fill: "var(--encre)", "font-family": MATH, "font-style": "italic" }, "n");
+    const pn = Math.max(1, pasJoli(nFin - n0, etroit ? 5 : 10));
     for (let n = Math.ceil(n0 / pn) * pn; n <= nFin; n += pn) {
       el("line", { x1: X(n), x2: X(n), y1: y0 - 4, y2: y0 + 4, stroke: "var(--encre)", "stroke-width": 1 });
-      if (Math.abs(X(n) - X(N)) > 40 && X(n) < W - D - 30) el("text", { x: X(n), y: yb + 22, "text-anchor": "middle", "font-size": 14, fill: "var(--discret)", "font-family": UI }, entier(n));
+      if (Math.abs(X(n) - X(N)) > 30 && X(n) < W - D - 30) el("text", { x: X(n), y: yb + 22, "text-anchor": "middle", "font-size": 14, fill: "var(--discret)", "font-family": UI }, entier(n));
     }
 
     // bande ou seuil, repères verts sur l'axe des ordonnées
@@ -281,14 +287,14 @@ td.actif { background: var(--jaune); font-weight: 600; }
       for (const v of [l + e, l - e]) el("line", { x1: G, x2: W - D, y1: Y(v), y2: Y(v), stroke: "var(--rouge)", "stroke-width": 1.8, "stroke-dasharray": "8 6" });
       el("line", { x1: G, x2: W - D, y1: Y(l), y2: Y(l), stroke: "var(--rouge)", "stroke-width": 2.4 });
       el("line", { x1: G, x2: G, y1: Y(l + e), y2: Y(l - e), stroke: "var(--vert)", "stroke-width": 6 });
-      const serre = Y(l - e) - Y(l + e) < 34;
+      const serre = Y(l - e) - Y(l + e) < 50;
       el("text", { x: W - D - 6, y: Y(l + e) - 7, "text-anchor": "end", "font-size": 17, fill: "var(--rouge)", "font-family": MATH }, "ℓ + ε");
       el("text", { x: W - D - 6, y: Y(l - e) + 20, "text-anchor": "end", "font-size": 17, fill: "var(--rouge)", "font-family": MATH }, "ℓ − ε");
       if (!serre) el("text", { x: W - D - 6, y: Y(l) - 7, "text-anchor": "end", "font-size": 18, fill: "var(--rouge)", "font-family": MATH, "font-style": "italic" }, "ℓ");
     } else {
       el("line", { x1: G, x2: W - D, y1: Y(A), y2: Y(A), stroke: "var(--rouge)", "stroke-width": 2.2, "stroke-dasharray": "8 6" });
       el("line", { x1: G, x2: G, y1: Y(A), y2: HAUT, stroke: "var(--vert)", "stroke-width": 6 });
-      el("text", { x: W - D - 6, y: Y(A) - 8, "text-anchor": "end", "font-size": 17, fill: "var(--rouge)", "font-family": MATH }, `A = ${entier(A)}`);
+      el("text", { x: W - D - 6, y: Y(A) + 20, "text-anchor": "end", "font-size": 17, fill: "var(--rouge)", "font-family": MATH }, `A = ${entier(A)}`);
     }
 
     // le rang N : droite bleue qu'on fait glisser
@@ -301,7 +307,7 @@ td.actif { background: var(--jaune); font-weight: 600; }
 
     // les termes
     const nb = nFin - n0 + 1, croix = nb <= 120;
-    const t = croix ? Math.max(3.5, Math.min(8, 220 / nb)) : 0;
+    const t = croix ? Math.max(3.5, Math.min(8, W * 0.22 / nb)) : 0;
     for (let n = n0; n <= nFin; n++) {
       const v = s.u(n), x = X(n), y = Y(v);
       if (y < HAUT - 12 || y > yb + 4) continue;
@@ -315,7 +321,8 @@ td.actif { background: var(--jaune); font-weight: 600; }
   // faire glisser N
   let glisse = false;
   function versN(ev) {
-    const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W;
+    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const x = pt.matrixTransform(svg.getScreenCTM().inverse()).x;
     const { X, n0, nFin } = echelle;
     etat.N = Math.min(Math.max(Math.round(n0 + (x - X(n0)) / (X(n0 + 1) - X(n0))), n0), nFin);
     tout();
@@ -358,9 +365,11 @@ td.actif { background: var(--jaune); font-weight: 600; }
     }
 
     const on = (t, b) => b ? `<span class="on">${t}</span>` : t;
+    // la définition du cours, au mot près ; « à partir d'un certain rang » s'allume quand le rang N convient
+    const rang = on("à partir d'un certain rang", p === null), val = "toutes les valeurs <i>u</i><sub><i>n</i></sub>";
     $("definition").innerHTML = finie
-      ? `${on("∀ <i>ε</i> &gt; 0", true)}, ${on("∃ <i>N</i> ∈ ℕ", p === null)}, ∀ <i>n</i> ≥ <i>N</i>, <i>u</i><sub>n</sub> ∈ ]ℓ − <i>ε</i> ; ℓ + <i>ε</i>[`
-      : `${on("∀ <i>A</i> ∈ ℝ<sup>+</sup>", true)}, ${on("∃ <i>N</i> ∈ ℕ", p === null)}, ∀ <i>n</i> ≥ <i>N</i>, <i>u</i><sub>n</sub> ≥ <i>A</i>`;
+      ? `(<i>u</i><sub><i>n</i></sub>) a pour limite ℓ si ${on("tout intervalle ouvert centré en ℓ", true)} contient ${val} ${rang}.`
+      : `(<i>u</i><sub><i>n</i></sub>) a pour limite +∞ si ${on("tout intervalle du type [<i>A</i> ; +∞[", true)} contient ${val} ${rang}.`;
 
     // pour aller plus loin : le plus petit N pour chaque écart, ou chaque seuil
     const valeurs = finie ? EPS : AS, actif = finie ? etat.iEps : etat.iA;
@@ -376,6 +385,7 @@ td.actif { background: var(--jaune); font-weight: 600; }
   }
 
   choisirSuite("frac");
+  window.addEventListener("resize", tout);
 })();
 </script>
 

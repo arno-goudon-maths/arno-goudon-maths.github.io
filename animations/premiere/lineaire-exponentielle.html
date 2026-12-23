@@ -59,7 +59,7 @@ details p { color: var(--discret); margin: 8px 0; }
   <div class="figure"><svg id="g" viewBox="0 0 900 520" role="img" aria-label="Nuages de points des suites arithmétique et géométrique"></svg></div>
   <p class="constat" id="constat"></p>
   <div class="exemples">Exemples :
-    <button type="button" data-p="10000,200,1.01,150">Mathématopolis (TD7)</button>
+    <button type="button" data-p="10000,200,1.01,150">Ajouter 200 contre augmenter de 1 %</button>
     <button type="button" data-p="5000,200,1.03,40">Intérêts composés contre versements fixes</button>
     <button type="button" data-p="1000,300,0.8,30">Une raison q &lt; 1</button>
   </div>
@@ -77,6 +77,8 @@ details p { color: var(--discret); margin: 8px 0; }
   const fr = (x, d = 2) => { const r = Math.round(x * 10 ** d) / 10 ** d; let [e, f] = Math.abs(r).toFixed(d).split("."); f = (f || "").replace(/0+$/, ""); e = e.replace(/\B(?=(\d{3})+(?!\d))/g, " "); return (r < 0 ? "−" : "") + e + (f ? "," + f : ""); };
   const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
   const P = { g: 80, d: 870, h: 20, b: 470 };
+  // le cadre a la largeur réelle de la figure : écritures lisibles sur un téléphone
+  function cadre() { const W = Math.round(Math.max(320, Math.min(920, g.clientWidth || 900))), H = W < 600 ? 360 : Math.round(W * 0.54); P.g = 62; P.d = W - 16; P.b = H - 48; g.setAttribute("viewBox", `0 0 ${W} ${H}`); }
   let curseur = null;
   const g = $("g");
   function lire() { return { u0: +$("su0").value, r: +$("sr").value, q: +$("sq").value, N: +$("sN").value }; }
@@ -95,11 +97,12 @@ details p { color: var(--discret); margin: 8px 0; }
     const U = [], V = [];
     for (let n = 0; n <= N; n++) { U.push(u0 + r * n); V.push(u0 * q ** n); }
     const ymin = Math.min(0, ...U), ymax = Math.max(...U, ...V) * 1.05;
+    cadre();
     const sx = n => P.g + n / N * (P.d - P.g), sy = y => P.b - (y - ymin) / (ymax - ymin) * (P.b - P.h);
     g.textContent = "";
     const pas = pasRond(ymax - ymin), t = (x, y, s, a = {}) => g.appendChild(el("text", Object.assign({ x, y, "font-size": 13, fill: "var(--discret)", "font-family": "var(--ui)" }, a), s));
     for (let y = Math.ceil(ymin / pas) * pas; y <= ymax; y += pas) { g.appendChild(el("line", { x1: P.g, x2: P.d, y1: sy(y), y2: sy(y), stroke: "var(--grille)" })); t(P.g - 8, sy(y) + 4, fr(y), { "text-anchor": "end" }); }
-    const pn = pasRond(N, 8);
+    const pn = pasRond(N, P.d < 600 ? 5 : 8);
     for (let n = 0; n <= N; n += pn) { g.appendChild(el("line", { x1: sx(n), x2: sx(n), y1: P.h, y2: P.b, stroke: "var(--grille)" })); t(sx(n), P.b + 20, String(n), { "text-anchor": "middle" }); }
     t(P.d, P.b + 40, "n", { "text-anchor": "end", "font-family": "var(--math)", "font-style": "italic", "font-size": 17 });
     g.appendChild(el("line", { x1: P.g, x2: P.d, y1: sy(0), y2: sy(0), stroke: "var(--encre)", "stroke-width": 1.5 }));
@@ -113,7 +116,7 @@ details p { color: var(--discret); margin: 8px 0; }
       g.appendChild(el("line", { x1: sx(croise), x2: sx(croise), y1: P.h, y2: P.b, stroke: "var(--lecture)", "stroke-width": 2, "stroke-dasharray": "6 5" }));
       t(sx(croise) + (croise > N * 0.75 ? -6 : 6), P.h + 16, "n = " + croise, { "text-anchor": croise > N * 0.75 ? "end" : "start", fill: "var(--lecture)", "font-family": "var(--math)", "font-size": 18 });
     }
-    const rayon = N > 120 ? 2.6 : N > 60 ? 3.4 : 4.5;
+    const rayon = (P.d < 600 ? 0.75 : 1) * (N > 120 ? 2.6 : N > 60 ? 3.4 : 4.5);
     U.forEach((y, n) => g.appendChild(el("circle", { cx: sx(n), cy: sy(y), r: rayon, fill: "var(--arith)" })));
     V.forEach((y, n) => g.appendChild(el("circle", { cx: sx(n), cy: sy(y), r: rayon, fill: "var(--geo)" })));
     // lecture au survol
@@ -136,6 +139,7 @@ details p { color: var(--discret); margin: 8px 0; }
   ["su0", "sr", "sq", "sN"].forEach(id => $(id).addEventListener("input", maj));
   document.querySelectorAll(".exemples button").forEach(b => b.addEventListener("click", () => { const [u0, r, q, N] = b.dataset.p.split(",").map(Number); $("su0").value = u0; $("sr").value = r; $("sq").value = q; $("sN").value = N - 1; maj(); }));
   maj();
+  window.addEventListener("resize", maj);
 })();
 </script>
 <!-- plein-ecran : bouton commun à toutes les pages interactives -->
