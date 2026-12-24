@@ -109,7 +109,7 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
     <summary>Pour aller plus loin</summary>
     <div class="plus" id="plus-proj">
       <div class="saisie" id="saisie-plan">
-        <span><i>P</i> : <input type="number" id="pa" value="2"> <i>x</i> + <input type="number" id="pb" value="1"> <i>y</i> + <input type="number" id="pc" value="2"> <i>z</i> + <input type="number" id="pd" value="-6"> = 0</span>
+        <span>𝒫 : <input type="number" id="pa" value="2"> <i>x</i> + <input type="number" id="pb" value="1"> <i>y</i> + <input type="number" id="pc" value="2"> <i>z</i> + <input type="number" id="pd" value="-6"> = 0</span>
       </div>
       <div class="saisie" id="saisie-droite">
         <span><i>d</i> passe par <i>A</i>(<input type="number" id="da" value="0"> ; <input type="number" id="db" value="4"> ; <input type="number" id="dc" value="3">)</span>
@@ -303,7 +303,7 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
       cadrer([S(-taille, -taille), S(taille, taille), M, H, [0, 0, 0]]);
       grilleSol(4); axes(3);
       polygone([S(-taille, -taille), S(taille, -taille), S(taille, taille), S(-taille, taille)], couleurs.plan, couleurs["plan-bord"]);
-      const coin = proj(S(taille * 0.85, -taille * 0.85)); texte("P", coin[0], coin[1], couleurs.bleu, 24);
+      const coin = proj(S(taille * 0.85, -taille * 0.85)); texte("𝒫", coin[0], coin[1], couleurs.bleu, 24);
       // la droite passant par M orthogonale à P
       trait(add(M, mul(unit(n), 1.2)), sub(H, mul(unit(n), 1.5)), couleurs.discret, 1.2, [5, 5]);
       angleDroit(H, sub(M, H), sub(Spos, H).every(v => Math.abs(v) < 1e-9) ? e1 : sub(Spos, H), 0.6, couleurs.encre);
@@ -339,11 +339,11 @@ summary { cursor: pointer; color: var(--discret); font-weight: 500; }
     point(M, couleurs.encre, "M", 6.5, [10, -10]);
     if (norme(sub(Spos, H)) > 1e-6) point(Spos, couleurs.orange, "S", 9, [12, -12]);
 
-    const surQuoi = etat.sur === "plan" ? "du plan <i>P</i>" : "de la droite <i>d</i>";
+    const surQuoi = etat.sur === "plan" ? "du plan 𝒫" : "de la droite <i>d</i>";
     $("constat").innerHTML = norme(sub(Spos, H)) < 1e-6
       ? `<span class="rouge"><i>S</i> = <i>H</i></span> : c'est le point ${surQuoi} le plus proche de <i>M</i>. Distance : <b class="rouge">${racine(MH2[0], MH2[1])}</b>.`
       : `Faites glisser <span class="orange"><i>S</i></span> ${etat.sur === "plan" ? "dans le plan" : "sur la droite"} : <span class="orange"><i>MS</i> ≈ <b>${fr(MS, 2)}</b></span> &gt; <span class="rouge"><i>MH</i> ${Math.abs(MH * 100 - Math.round(MH * 100)) < 1e-7 ? "=" : "≈"} <b>${fr(MH, 2)}</b></span>.`;
-    $("resultat-proj").innerHTML = `Projeté orthogonal : <b><i>H</i>(${Hexact.join(" ; ")})</b>, et la distance de <i>M</i> ${etat.sur === "plan" ? "au plan <i>P</i>" : "à la droite <i>d</i>"} vaut <b><i>MH</i> = ${racine(MH2[0], MH2[1])}</b>.`;
+    $("resultat-proj").innerHTML = `Projeté orthogonal : <b><i>H</i>(${Hexact.join(" ; ")})</b>, et la distance de <i>M</i> ${etat.sur === "plan" ? "au plan 𝒫" : "à la droite <i>d</i>"} vaut <b><i>MH</i> = ${racine(MH2[0], MH2[1])}</b>.`;
   }
 
   // ---------------------------------------------------------------

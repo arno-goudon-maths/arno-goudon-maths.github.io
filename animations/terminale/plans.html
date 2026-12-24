@@ -92,8 +92,8 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
         <option value="3">Deux plans confondus</option>
       </select>
     </label>
-    <span class="coefs"><i>P</i>₁ : <input id="p1a" type="number"><i>x</i> + <input id="p1b" type="number"><i>y</i> + <input id="p1c" type="number"><i>z</i> + <input id="p1d" type="number"> = 0</span>
-    <span class="coefs"><i>P</i>₂ : <input id="p2a" type="number"><i>x</i> + <input id="p2b" type="number"><i>y</i> + <input id="p2c" type="number"><i>z</i> + <input id="p2d" type="number"> = 0</span>
+    <span class="coefs">𝒫₁ : <input id="p1a" type="number"><i>x</i> + <input id="p1b" type="number"><i>y</i> + <input id="p1c" type="number"><i>z</i> + <input id="p1d" type="number"> = 0</span>
+    <span class="coefs">𝒫₂ : <input id="p2a" type="number"><i>x</i> + <input id="p2b" type="number"><i>y</i> + <input id="p2c" type="number"><i>z</i> + <input id="p2d" type="number"> = 0</span>
   </div>
 
   <div class="figure"><canvas id="toile" role="img" aria-label="Plans dans un repère de l'espace"></canvas></div>
@@ -101,9 +101,9 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
 
   <details>
     <summary>Pour aller plus loin</summary>
-    <p><b>De la définition à l'équation.</b> Si <span class="r"><span class="vec">n</span></span><span class="col"><i>a</i><i>b</i><i>c</i></span> est normal à <span class="m">P</span> et <span class="m">A</span> ∈ <span class="m">P</span>, alors <span class="m">M</span>(<span class="m">x</span> ; <span class="m">y</span> ; <span class="m">z</span>) ∈ <span class="m">P</span> ⟺ <span class="b"><span class="vec">AM</span></span> · <span class="r"><span class="vec">n</span></span> = 0 ⟺ <span class="m">a</span>(<span class="m">x</span> − <span class="m">x<sub>A</sub></span>) + <span class="m">b</span>(<span class="m">y</span> − <span class="m">y<sub>A</sub></span>) + <span class="m">c</span>(<span class="m">z</span> − <span class="m">z<sub>A</sub></span>) = 0 ⟺ <span class="m">ax</span> + <span class="m">by</span> + <span class="m">cz</span> + <span class="m">d</span> = 0, avec <span class="m">d</span> = −(<span class="m">ax<sub>A</sub></span> + <span class="m">by<sub>A</sub></span> + <span class="m">cz<sub>A</sub></span>).</p>
+    <p><b>De la définition à l'équation.</b> Si <span class="r"><span class="vec">n</span></span><span class="col"><i>a</i><i>b</i><i>c</i></span> est normal à 𝒫 et <span class="m">A</span> ∈ 𝒫, alors <span class="m">M</span>(<span class="m">x</span> ; <span class="m">y</span> ; <span class="m">z</span>) ∈ 𝒫 ⟺ <span class="b"><span class="vec">AM</span></span> · <span class="r"><span class="vec">n</span></span> = 0 ⟺ <span class="m">a</span>(<span class="m">x</span> − <span class="m">x<sub>A</sub></span>) + <span class="m">b</span>(<span class="m">y</span> − <span class="m">y<sub>A</sub></span>) + <span class="m">c</span>(<span class="m">z</span> − <span class="m">z<sub>A</sub></span>) = 0 ⟺ <span class="m">ax</span> + <span class="m">by</span> + <span class="m">cz</span> + <span class="m">d</span> = 0, avec <span class="m">d</span> = −(<span class="m">ax<sub>A</sub></span> + <span class="m">by<sub>A</sub></span> + <span class="m">cz<sub>A</sub></span>).</p>
     <p><b>Lire un vecteur normal.</b> Les coefficients de <span class="m">x</span>, <span class="m">y</span> et <span class="m">z</span> dans une équation cartésienne sont les coordonnées d'un vecteur normal au plan.</p>
-    <p><b>Deux plans.</b> <span class="m">P</span><sub>1</sub> et <span class="m">P</span><sub>2</sub> sont parallèles si et seulement si leurs vecteurs normaux sont colinéaires ; sinon ils sont sécants selon une droite (en orange), dirigée par un vecteur orthogonal à <span class="r"><span class="vec">n<sub>1</sub></span></span> et à <span class="b"><span class="vec">n<sub>2</sub></span></span>. Ils sont perpendiculaires si et seulement si <span class="r"><span class="vec">n<sub>1</sub></span></span> · <span class="b"><span class="vec">n<sub>2</sub></span></span> = 0.</p>
+    <p><b>Deux plans.</b> 𝒫<sub>1</sub> et 𝒫<sub>2</sub> sont parallèles si et seulement si leurs vecteurs normaux sont colinéaires ; sinon ils sont sécants selon une droite (en orange), dirigée par un vecteur orthogonal à <span class="r"><span class="vec">n<sub>1</sub></span></span> et à <span class="b"><span class="vec">n<sub>2</sub></span></span>. Ils sont perpendiculaires si et seulement si <span class="r"><span class="vec">n<sub>1</sub></span></span> · <span class="b"><span class="vec">n<sub>2</sub></span></span> = 0.</p>
   </details>
 </div>
 
@@ -188,7 +188,7 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
     const [e1, e2] = baseDuPlan(n), h = lire("h");
     const M0 = add(A, add(mul(e1, uv[0]), mul(e2, uv[1]))), M = add(M0, mul(unit(n), h));
     repere(4);
-    plaque(n, d, A, 3.5, C["bleu-fond"], C.bleu, "P");
+    plaque(n, d, A, 3.5, C["bleu-fond"], C.bleu, "𝒫");
     if (Math.abs(h) > 1e-9) { trait(M0, M, C.discret, 1.2, [4, 4]); point(M0, C.discret, null, [0, 0], 3); }
     else angleDroit(A, n, sub(M, A), 0.45, C.vert);
     fleche(A, M, C.bleu, 2.6);
@@ -197,9 +197,9 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
     point(A, C.encre, "A", [-22, 12]);
     point(M, Math.abs(h) > 1e-9 ? C.orange : C.bleu, "M", [10, -10], 7);
     const ps = dot(sub(M, A), n), val = dot(n, M) + d;
-    $("constat").innerHTML = `<span class="eq"><i>P</i> : ${ecrireEq(n[0], n[1], n[2], d)}</span><br>` +
+    $("constat").innerHTML = `<span class="eq">𝒫 : ${ecrireEq(n[0], n[1], n[2], d)}</span><br>` +
       `<i>M</i>(${M.map(v => fr(v, 1)).join(" ; ")}) : <span class="b"><span class="vec">AM</span></span> · <span class="r"><span class="vec">n</span></span> = ${fr(ps, 2)}` +
-      (Math.abs(ps) < 0.005 ? ` — les vecteurs sont orthogonaux, donc <b><i>M</i> ∈ <i>P</i></b> : ses coordonnées vérifient l'équation.` : ` ≠ 0, donc <b><i>M</i> ∉ <i>P</i></b> ; en remplaçant <i>x</i>, <i>y</i>, <i>z</i> par ses coordonnées, le premier membre vaut ${fr(val, 2)}.`);
+      (Math.abs(ps) < 0.005 ? ` — les vecteurs sont orthogonaux, donc <b><i>M</i> ∈ 𝒫</b> : ses coordonnées vérifient l'équation.` : ` ≠ 0, donc <b><i>M</i> ∉ 𝒫</b> ; en remplaçant <i>x</i>, <i>y</i>, <i>z</i> par ses coordonnées, le premier membre vaut ${fr(val, 2)}.`);
   }
 
   // ---------- scène 2 ----------
@@ -209,10 +209,10 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
     repere(3.5);
     if (norme(n1) < 1e-9 || norme(n2) < 1e-9) { $("constat").innerHTML = "Les coefficients de <i>x</i>, <i>y</i>, <i>z</i> ne peuvent pas être tous nuls."; return; }
     const u = cross(n1, n2), col = norme(u) < 1e-9 * norme(n1) * norme(n2);
-    const O1 = plaque(n1, P1[3], [0, 0, 0], 3.6, C["rouge-fond"], C.rouge, "P₁");
-    const O2 = plaque(n2, P2[3], [0, 0, 0], 3.6, C["bleu-fond"], C.bleu, "P₂");
+    const O1 = plaque(n1, P1[3], [0, 0, 0], 3.6, C["rouge-fond"], C.rouge, "𝒫₁");
+    const O2 = plaque(n2, P2[3], [0, 0, 0], 3.6, C["bleu-fond"], C.bleu, "𝒫₂");
     let s;
-    const ps = dot(n1, n2), eq1 = `<i>P</i><sub>1</sub> : ${ecrireEq(...P1)}`, eq2 = `<i>P</i><sub>2</sub> : ${ecrireEq(...P2)}`;
+    const ps = dot(n1, n2), eq1 = `𝒫<sub>1</sub> : ${ecrireEq(...P1)}`, eq2 = `𝒫<sub>2</sub> : ${ecrireEq(...P2)}`;
     const vec = (v, c, i) => `<span class="${c}"><span class="vec">n</span><sub>${i}</sub></span><span class="${c} col">${v.map(x => `<span>${fr(x)}</span>`).join("")}</span>`;
     if (col) {
       const k = dot(n2, n1) / dot(n1, n1), conf = Math.abs(P2[3] - k * P1[3]) < 1e-9;
@@ -241,7 +241,7 @@ pre { background: var(--papier); border: 1px solid var(--filet); border-radius: 
     scene === 1 ? scene1() : scene2();
   }
   const CHAPEAUX = {
-    1: "Le plan <i>P</i> passe par <i>A</i> et admet <span class=\"r\"><span class=\"vec\">n</span></span> pour vecteur normal : c'est l'ensemble des points <i>M</i> tels que <span class=\"b\"><span class=\"vec\">AM</span></span> · <span class=\"r\"><span class=\"vec\">n</span></span> = 0. Faites glisser <i>M</i> dans le plan, ou décollez-le ; faites tourner la scène en la faisant glisser.",
+    1: "Le plan 𝒫 passe par <i>A</i> et admet <span class=\"r\"><span class=\"vec\">n</span></span> pour vecteur normal : c'est l'ensemble des points <i>M</i> tels que <span class=\"b\"><span class=\"vec\">AM</span></span> · <span class=\"r\"><span class=\"vec\">n</span></span> = 0. Faites glisser <i>M</i> dans le plan, ou décollez-le ; faites tourner la scène en la faisant glisser.",
     2: "Deux plans donnés par leurs équations cartésiennes : leurs vecteurs normaux se lisent sur les coefficients de <i>x</i>, <i>y</i> et <i>z</i>, et décident de leur position relative.",
   };
   function changer(s) {
